@@ -18,10 +18,10 @@ modifies no upstream code.
 
 **10 host contracts and tooling tests** pass (pin agreement, task/scope
 model, documentation rendering and packaging); `support/tasks.json` registers
-1 **official upstream examples at the pinned commit** (paths on the [support page](docs/support.en.md)), but this checkout has **not been validated on
-a device** — CPU, CUDA, ROCm and Ascend carry no execution record. The support table
-declares the boundary only; any usability claim needs a real run as
-`docs/development.md` requires.
+1 **official upstream examples at the pinned commit** (paths on the [support page](docs/support.en.md)). Device states and
+evidence live on the [support](docs/support.en.md) and [validation](docs/validation.en.md)
+pages: every state binds a run for the current pin or names its blocker, and the
+upgrade rules are in `docs/development.md`.
 
 ## Getting started
 

@@ -46,14 +46,15 @@ def main(argv=None):
     suites = json.loads((ROOT / "support" / "upstream-suites.json").read_text(encoding="utf-8"))["suites"]
     if args.suite not in suites:
         parser.error("unknown suite: " + args.suite)
-    selected = [str(ROOT / "upstream" / "snapshot" / rel) for rel in suites[args.suite]]
-    for path in selected:
-        if not pathlib.Path(path).is_file():
-            parser.error("missing snapshot file: " + path)
+    snapshot = ROOT / "upstream" / "snapshot"
+    selected = list(suites[args.suite])
+    for rel in selected:
+        if not (snapshot / rel).is_file():
+            parser.error("missing snapshot file: " + rel)
     report = args.evidence.with_suffix(args.evidence.suffix + ".junit.xml")
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                "--junitxml", str(report), *args.pytest_arg, *selected]
-    code = subprocess.call(command, cwd=ROOT)
+    code = subprocess.call(command, cwd=snapshot)
     nodes = []
     failed_nodes = []
     skipped_nodes = []

@@ -16,9 +16,8 @@
 
 已通过 **10 项 host 契约与工具测试**（pin 自洽、任务/范围模型、文档生成、打包检查）；
 `support/tasks.json` 登记了 1 个**上游固定提交的官方示例**（路径见
-[功能与芯片支持](docs/support.md)），但本 checkout **尚未在设备上验证**，
-CPU/CUDA/ROCm/Ascend 均无执行记录。支持表只声明边界，任何“可用”的结论都需要按
-[开发与维护](docs/development.md)的规则补上真实运行证据。
+[功能与芯片支持](docs/support.md)）。设备侧状态与证据以[功能与芯片支持](docs/support.md)与[验证记录](docs/validation.md)为准：
+每条状态都绑定当前 pin 的执行记录，或写明阻塞原因；升级规则见[开发与维护](docs/development.md)。
 
 ## 开始使用
 

@@ -27,7 +27,7 @@
 
 | 设备 | 结果 | 未覆盖范围 |
 | --- | --- | --- |
-| CPU | 阻塞 | torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败 |
-| NVIDIA / CUDA | 阻塞 | torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败 |
+| CPU | 阻塞 | torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype |
+| NVIDIA / CUDA | 阻塞 | torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype |
 | AMD / ROCm | 不适用 | ROCm 不在本仓范围内 |
-| Ascend | 阻塞 | torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败 |
+| Ascend | 阻塞 | torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype |

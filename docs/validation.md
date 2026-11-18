@@ -14,7 +14,7 @@
 
 | 设备 | 结果 |
 | --- | --- |
-| CPU | 已验证 |
+| CPU | 未验证 |
 | NVIDIA / CUDA | 未验证 |
 | AMD / ROCm | 未验证 |
 | Ascend | 未验证 |

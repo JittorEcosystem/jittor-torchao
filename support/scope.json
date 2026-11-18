@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "torchao through Jittor and jittor-compat",
+  "in_scope": [
+    "the pinned torchao checkout (917da9cd03b4f7c3653987b7cd73d1beeb1b5807)",
+    "Quantisation (int8/int4, affine quant) is still a blank on Ascend; torchao is the reference implementation on the PyTorch side",
+    "the declared support boundary and validation state"
+  ],
+  "out_of_scope": [
+    "modifying the upstream checkout",
+    "device support claims without a recorded run",
+    "ROCm"
+  ]
+}

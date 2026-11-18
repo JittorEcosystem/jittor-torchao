@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-11-18",
+  "package": "jittor-torchao",
+  "module": "jittor_torchao",
+  "version": "2.0.0.dev1",
+  "framework_source": {
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "version": "2.0.2",
+    "required_capability": "backend_compute_stream_acquire"
+  },
+  "upstream": {
+    "package": "torchao",
+    "repository": "https://github.com/pytorch/ao",
+    "version": "v0.18.0",
+    "commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807"
+  },
+  "entry_point": "jittor_torchao",
+  "validation": {
+    "host": "pins and documentation generation",
+    "ascend": "unverified in this checkout: needs the pinned upstream checkout on a device",
+    "cuda": "unverified in this checkout",
+    "rocm": "unsupported"
+  }
+}

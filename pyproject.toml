@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jittor-torchao"
+version = "2.0.0.dev1"
+description = "Version-pinned torchao integration for Jittor and jittor-compat"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE.txt"}
+dependencies = [
+    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat",
+]
+
+[project.urls]
+Repository = "https://github.com/JittorEcosystem/jittor-torchao"
+Issues = "https://github.com/JittorEcosystem/jittor-torchao/issues"
+
+[project.optional-dependencies]
+test = ["pytest==7.4.4"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jittor_torchao*"]
+exclude = ["*.tests", "*.tests.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "--strict-markers --strict-config -p no:cacheprovider"
+xfail_strict = true

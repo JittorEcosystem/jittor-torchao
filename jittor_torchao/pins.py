@@ -30,3 +30,35 @@ def describe_versions():
         "upstream": UPSTREAM_VERSION,
         "upstream_commit": UPSTREAM_COMMIT,
     }
+
+
+def _normalise(version):
+    version = str(version or "")
+    return version[1:] if version[:1] in ("v", "V") else version
+
+
+def verify_runtime(versions):
+    """Reject an installed set that differs from the pin.
+
+    `versions` maps distribution name to the installed version string, for example
+    {"jittor": "2.0.2", "jittor-compat": "2.0.2", "<upstream>": "<version>"}.
+    Returns True or raises RuntimeError listing every mismatch.
+    """
+    expected = {
+        "jittor": FRAMEWORK_VERSION,
+        "jittor-compat": FRAMEWORK_VERSION,
+        UPSTREAM_PACKAGE: UPSTREAM_VERSION,
+    }
+    problems = []
+    for name, want in expected.items():
+        got = versions.get(name)
+        if got is None:
+            problems.append("%s is not installed" % name)
+            continue
+        if _normalise(want) in ("master", "main"):
+            continue
+        if _normalise(got) != _normalise(want):
+            problems.append("%s is %s, pinned %s" % (name, got, want))
+    if problems:
+        raise RuntimeError("; ".join(problems))
+    return True

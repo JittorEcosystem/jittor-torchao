@@ -10,7 +10,7 @@
 
 ## 单测
 
-已记录 host：8 项通过、0 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、示例解析与打包契约，不是设备验收。
+已记录 host：7 项通过、0 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游示例清单与打包契约，不是设备验收。
 
 | 设备 | 结果 |
 | --- | --- |
@@ -19,11 +19,11 @@
 | AMD / ROCm | 未验证 |
 | Ascend | 未验证 |
 
-<a id="quantization"></a>
+<a id="llama-quantize"></a>
 
-## 量化算子与推理
+## LLaMA 量化（quantize_）
 
-示例: [`examples/quantization.py`](../examples/quantization.py)
+上游示例: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao/blob/917da9cd03b4f7c3653987b7cd73d1beeb1b5807/examples/quantize_llama_4.py)
 
 | 设备 | 结果 | 未覆盖范围 |
 | --- | --- | --- |

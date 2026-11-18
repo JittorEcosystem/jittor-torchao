@@ -4,19 +4,21 @@
   "in_scope": [
     "the pinned torchao checkout (917da9cd03b4f7c3653987b7cd73d1beeb1b5807)",
     "Quantisation (int8/int4, affine quant) is still a blank on Ascend; torchao is the reference implementation on the PyTorch side",
+    "the official upstream examples at that commit",
     "the declared support boundary and validation state"
   ],
   "out_of_scope": [
-    "modifying the upstream checkout",
+    "modifying or copying the upstream checkout",
     "device support claims without a recorded run",
     "ROCm"
   ],
   "cases": [
     {
-      "id": "quantization",
+      "id": "llama-quantize",
+      "example": "examples/quantize_llama_4.py",
       "title": {
-        "zh": "量化算子与推理",
-        "en": "Quantisation operators and inference"
+        "zh": "LLaMA 量化（quantize_）",
+        "en": "LLaMA quantisation with quantize_"
       },
       "official_paths": [],
       "backends": {

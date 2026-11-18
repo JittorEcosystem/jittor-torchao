@@ -10,7 +10,7 @@ Rendered from the same scope and evidence as the support table; every task has a
 
 ## Unit tests
 
-Recorded host: 8 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, example parsing and packaging only; no device acceptance.
+Recorded host: 7 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, the upstream example inventory and packaging only; no device acceptance.
 
 | Device | Result |
 | --- | --- |
@@ -19,11 +19,11 @@ Recorded host: 8 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, the
 | AMD / ROCm | Unverified |
 | Ascend | Unverified |
 
-<a id="quantization"></a>
+<a id="llama-quantize"></a>
 
-## Quantisation operators and inference
+## LLaMA quantisation with quantize_
 
-Example: [`examples/quantization.py`](../examples/quantization.py)
+Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao/blob/917da9cd03b4f7c3653987b7cd73d1beeb1b5807/examples/quantize_llama_4.py)
 
 | Device | Result | Uncovered |
 | --- | --- | --- |

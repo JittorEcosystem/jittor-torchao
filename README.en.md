@@ -16,18 +16,19 @@ modifies no upstream code.
 | jittor-compat | 2.0.2 / `0a23c241` |
 | This adapter | 2.0.0.dev1 (development) |
 
-**8 host contracts and tooling tests** pass (pin agreement, task/scope model,
-example parsing, documentation rendering and packaging); the 1 official-API
-examples under `examples/` are registered as tasks, but this checkout has **not been
-validated on a device** — CPU, CUDA, ROCm and Ascend carry no execution record.
-[Feature and hardware support](docs/support.en.md) declares the boundary only; any
-usability claim needs a real run as `docs/development.md` requires.
+**7 host contracts and tooling tests** pass (pin agreement, task/scope
+model, documentation rendering and packaging); `support/tasks.json` registers
+1 **official upstream examples at the pinned commit** (paths and entry points
+on the [support page](docs/support.en.md)), but this checkout has **not been validated on
+a device** — CPU, CUDA, ROCm and Ascend carry no execution record. The support table
+declares the boundary only; any usability claim needs a real run as
+`docs/development.md` requires.
 
 ## Getting started
 
 1. Build a standalone Jittor environment and enable compat as in [Quickstart](docs/quickstart.en.md).
-2. Install torchao at the pinned commit and keep using the official API; `examples/`
-   is the smallest starting point.
+2. Run the official examples in an upstream checkout at the pinned commit `917da9cd`;
+   the task list and links are on the [support page](docs/support.en.md).
 3. Once the boundary is clear, measure the common tasks as in [Benchmarks](docs/benchmarks.en.md).
 
 ## Documentation
@@ -45,16 +46,16 @@ usability claim needs a real run as `docs/development.md` requires.
 
 ```text
 jittor_torchao/   the torchao adapter code and the pin
-upstream/             the pinned official source and test selections
+upstream/             the pinned official source, example inventory and test selections
 tests/                adapter tests
-examples/             minimal official-API examples
 support/              the support declaration, task map and current evidence
 tools/                tests, support-page rendering, packaging check
 docs/                 user and maintainer documentation
 ```
 
-Every downstream project keeps its own repository; general compute fixes go back to
-Jittor and Torch semantics go back to compat. This repository maintains the integration
-code and this library's own tests.
+Tasks point at official upstream examples; no example code is copied into this
+repository. The integration code and its tests stay here. Every downstream project
+keeps its own repository; general compute fixes go back to Jittor and Torch semantics
+go back to compat.
 
 [License](LICENSE.txt) · [Official torchao](https://github.com/pytorch/ao)

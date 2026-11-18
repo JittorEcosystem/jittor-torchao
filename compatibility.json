@@ -18,7 +18,7 @@
   },
   "entry_point": "jittor_torchao",
   "validation": {
-    "host": "pins, task/scope model, example parsing and packaging",
+    "host": "pins, task/scope model, upstream example inventory and packaging",
     "ascend": "unverified in this checkout: needs the pinned upstream checkout on a device",
     "cuda": "unverified in this checkout",
     "rocm": "unsupported"

@@ -6,4 +6,3 @@ recursive-include support *.json *.md
 recursive-include upstream *.json *.md
 global-exclude *.py[cod]
 prune tests
-prune examples

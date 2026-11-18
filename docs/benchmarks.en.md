@@ -14,12 +14,9 @@ without fallback and with outputs on the claimed device.
 |---|---|---|---|---|
 | pending | pending | — | — | — |
 
-Start from the task's example, for example:
-
-```bash
-python examples/quantization.py
-```
-
-The caller fixes the upstream version, device, dtype, seed and workload sizes on both
-sides; only back-to-back pairs in the same window are comparable (machine load swings).
-Cold start (first compilation) is excluded from steady state.
+The workloads are the official upstream examples in `support/tasks.json`, run inside an
+upstream checkout as their own documentation says (links on the
+[support page](support.en.md)). The caller fixes the upstream version, device, dtype,
+seed and workload sizes on both sides; only back-to-back pairs in the same window are
+comparable (machine load swings). Cold start (first compilation) is excluded from steady
+state.

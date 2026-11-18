@@ -1,6 +1,6 @@
 {
-  "examples/quantization.py": {
-    "zh": "量化算子与推理",
-    "en": "Quantisation operators and inference"
+  "examples/quantize_llama_4.py": {
+    "zh": "LLaMA 量化（quantize_）",
+    "en": "LLaMA quantisation with quantize_"
   }
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render the support and validation pages from support/scope.json and support/tasks.json.
 
-`support/tasks.json` maps every example under `examples/` to its bilingual title;
-`support/scope.json` declares each case with its per-backend status. Both languages
-are rendered from the same data, so a translation cannot reorder the claims.
-`--check` fails when a page is stale.
+`support/tasks.json` maps every official upstream example to its bilingual title;
+`support/scope.json` declares each case with its per-backend status; `upstream/lock.json`
+records each example's path, kind and entry point. Both languages render from the same
+data. `--check` fails when a page is stale.
 """
 
 import argparse
@@ -32,10 +32,11 @@ LABELS = {
         "not_applicable": "不适用",
         "intro": "单测优先；其余按常用核心任务排序。状态是声明的支持边界，不是本 checkout 跑过的结果。",
         "val_intro": "与支持表由同一份范围和证据生成，每项任务有固定章节。",
-        "host": "已记录 host：%d 项通过、%d 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、示例解析与打包契约，不是设备验收。",
+        "host": "已记录 host：%d 项通过、%d 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游示例清单与打包契约，不是设备验收。",
         "all_unverified": "全部配置未验证",
         "no_config": "尚未登记配置",
-        "example": "示例",
+        "example": "上游示例",
+        "entry": "入口",
     },
     "en": {
         "support": "Feature and hardware support",
@@ -51,10 +52,11 @@ LABELS = {
         "not_applicable": "Not applicable",
         "intro": "Unit tests first, then the common core tasks. A state is the declared support boundary, not what this checkout has run.",
         "val_intro": "Rendered from the same scope and evidence as the support table; every task has a fixed section.",
-        "host": "Recorded host: %d passed, %d skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, example parsing and packaging only; no device acceptance.",
+        "host": "Recorded host: %d passed, %d skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, the upstream example inventory and packaging only; no device acceptance.",
         "all_unverified": "All configurations unverified",
         "no_config": "No configuration registered",
-        "example": "Example",
+        "example": "Upstream example",
+        "entry": "Entry",
     },
 }
 
@@ -87,11 +89,11 @@ def check(scope, tasks, results, lock, compat):
                 raise ValueError("case " + case["id"] + "/" + device + " needs a recorded scope")
             if isinstance(claim.get("scope"), dict) and set(claim["scope"]) != {"zh", "en"}:
                 raise ValueError("case " + case["id"] + "/" + device + " needs both languages in scope")
-    if set(tasks) != {"examples/%s.py" % case["id"] for case in by_id.values()}:
-        raise ValueError("support/tasks.json must map exactly one example per case")
+    if set(tasks) != set(lock.get("examples", {})):
+        raise ValueError("support/tasks.json must map exactly the upstream examples in upstream/lock.json")
+    if set(tasks) != {case.get("example") for case in by_id.values()}:
+        raise ValueError("every case needs exactly one upstream example and vice versa")
     for path, title in tasks.items():
-        if not (ROOT / path).is_file():
-            raise ValueError("task example does not exist: " + path)
         if not title.get("zh") or not title.get("en"):
             raise ValueError("task needs both languages: " + path)
     for run_id, record in results.get("official_runs", {}).items():
@@ -100,8 +102,10 @@ def check(scope, tasks, results, lock, compat):
     return by_id
 
 
-def task_status(case, device):
-    return case["backends"][device]["status"]
+def link(lock, path):
+    kind = lock["examples"][path]
+    return "%s/%s/%s/%s" % (lock["repository"], "tree" if kind == "dir" else "blob",
+                            lock["commit"], path)
 
 
 def device_label(device):
@@ -120,12 +124,12 @@ def support_page(scope, tasks, results, lock, compat, language):
              for device in DEVICES]
     lines.append("| [" + words["unit"] + "](testing.md) | " + " | ".join(cells) + " |")
     by_id = {case["id"]: case for case in scope["cases"]}
+    by_example = {case.get("example"): case for case in by_id.values()}
     for path in tasks:
-        case = by_id[pathlib.PurePosixPath(path).stem]
+        case = by_example[path]
         title = tasks[path][language]
-        link = "../" + path
-        cells = [words[task_status(case, device)] for device in DEVICES]
-        lines.append("| [%s](%s) | %s |" % (title, link, " | ".join(cells)))
+        cells = [words[case["backends"][device]["status"]] for device in DEVICES]
+        lines.append("| [%s](%s) | %s |" % (title, link(lock, path), " | ".join(cells)))
     return "\n".join(lines) + "\n"
 
 
@@ -143,11 +147,15 @@ def validation_page(scope, tasks, results, lock, compat, language):
         lines.append("| %s | %s |" % (device_label(device), state))
     by_id = {case["id"]: case for case in scope["cases"]}
     for path in tasks:
-        case = by_id[pathlib.PurePosixPath(path).stem]
+        case = {case.get("example"): case for case in by_id.values()}[path]
+        case_id = case["id"]
         title = tasks[path][language]
-        link = "../" + path
-        lines += ["", '<a id="%s"></a>' % case["id"], "", "## " + title, "",
-                  "%s: [`%s`](%s)" % (words["example"], path, link), "",
+        lines += ["", '<a id="%s"></a>' % case_id, "", "## " + title, "",
+                  "%s: [`%s`](%s)" % (words["example"], path, link(lock, path))]
+        if case.get("entry"):
+            lines.append("")
+            lines.append("%s: `%s`" % (words["entry"], case["entry"]))
+        lines += ["",
                   "| " + words["device"] + " | " + words["result"] + " | " + words["scope"] + " |",
                   "| --- | --- | --- |"]
         for device in DEVICES:

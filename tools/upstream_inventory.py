@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the pins this checkout carries; imports no runtime and no network."""
+"""Print the pins and the upstream example inventory; no network, no runtime."""
 
 import json
 import pathlib
@@ -18,6 +18,8 @@ def main():
     print("framework    %s @ %s" % (framework["version"], framework["commit"]))
     print("capability   %s" % framework.get("required_capability", "-"))
     print("%-12s %s @ %s" % (upstream["package"], upstream["version"], upstream["commit"]))
+    for path, kind in sorted(lock["examples"].items()):
+        print("example      %s (%s)" % (path, kind))
 
 
 if __name__ == "__main__":

@@ -55,18 +55,24 @@ def main(argv=None):
                "--junitxml", str(report), *args.pytest_arg, *selected]
     code = subprocess.call(command, cwd=ROOT)
     nodes = []
+    failed_nodes = []
+    skipped_nodes = []
     counts = {"collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0}
     if report.exists():
         for case in ET.parse(report).getroot().iter("testcase"):
             nodes.append("%s::%s" % (case.get("classname", ""), case.get("name", "")))
             counts["collected"] += 1
             tags = {child.tag for child in case}
+            label = "%s::%s" % (case.get("classname", ""), case.get("name", ""))
             if "failure" in tags:
                 counts["failed"] += 1
+                failed_nodes.append(label)
             elif "error" in tags:
                 counts["errors"] += 1
+                failed_nodes.append(label)
             elif "skipped" in tags:
                 counts["skipped"] += 1
+                skipped_nodes.append(label)
             else:
                 counts["passed"] += 1
     evidence = {
@@ -79,6 +85,8 @@ def main(argv=None):
         "command": command,
         "exit_code": code,
         "nodes": nodes,
+        "failed_nodes": failed_nodes,
+        "skipped_nodes": skipped_nodes,
         "upstream_commit": lock["commit"],
         "upstream_version": lock["version"],
         "versions": installed_versions(lock),

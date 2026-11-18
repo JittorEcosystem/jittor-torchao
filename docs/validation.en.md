@@ -14,7 +14,7 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 
 | Device | Result |
 | --- | --- |
-| CPU | Verified |
+| CPU | Unverified |
 | NVIDIA / CUDA | Unverified |
 | AMD / ROCm | Unverified |
 | Ascend | Unverified |

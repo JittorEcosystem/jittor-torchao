@@ -8,7 +8,8 @@ from . import pins
 
 __version__ = pins.VERSION
 
-__all__ = ["compatibility", "describe_versions", "pins"]
+__all__ = ["compatibility", "describe_versions", "pins", "verify_runtime"]
 
 compatibility = pins.compatibility
 describe_versions = pins.describe_versions
+verify_runtime = pins.verify_runtime

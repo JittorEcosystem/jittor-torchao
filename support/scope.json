@@ -25,15 +25,15 @@
         "cpu": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
-            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
+            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
+            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
           }
         },
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
-            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
+            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
+            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
           }
         },
         "rocm": {
@@ -46,8 +46,8 @@
         "ascend": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
-            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
+            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
+            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
           }
         }
       }

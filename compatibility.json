@@ -6,7 +6,7 @@
   "version": "2.0.0.dev1",
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "46ab3ae961c96ff63f0cc9b0f58155f58bdaafc1",
+    "commit": "8fc18f076ab0066c0e9bf980a43b5c397eb1d413",
     "version": "2.0.2",
     "required_capability": "backend_compute_stream_acquire"
   },

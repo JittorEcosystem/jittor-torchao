@@ -17,7 +17,12 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 | CPU | Unverified |
 | NVIDIA / CUDA | Unverified |
 | AMD / ROCm | Unverified |
-| Ascend | Unverified |
+| Ascend | Partially verified |
+
+**Official suites / Ascend**
+
+- `smoke`: 3 collected, 2 passed, 1 failed, 0 skipped; hardware Ascend 910B3 (probe); commit `917da9cd03b4`
+  failing nodes: upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda
 
 <a id="quantize-llama-4"></a>
 
@@ -27,7 +32,7 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 
 | Device | Result | Uncovered |
 | --- | --- | --- |
-| CPU | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |
-| NVIDIA / CUDA | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |
+| CPU | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |
+| NVIDIA / CUDA | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
-| Ascend | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |
+| Ascend | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |

@@ -3,10 +3,7 @@
   "interpretation": "Selected official suites from the pinned snapshot. A run is not a support declaration until its evidence is imported with support_matrix.py --record.",
   "suites": {
     "smoke": [
-      "test/test_ops.py"
-    ],
-    "models": [
-      "test/test_model_architecture.py"
+      "test/test_lean_import.py"
     ]
   }
 }

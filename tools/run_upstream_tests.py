@@ -91,15 +91,17 @@ def main(argv=None):
     if report.exists():
         for case in ET.parse(report).getroot().iter("testcase"):
             label = "%s::%s" % (case.get("classname", ""), case.get("name", ""))
-            excluded = next((reason for key, reason in not_applicable_map.items()
-                             if key in label), None)
+            tags = {child.tag for child in case}
+            excluded = None
+            if tags & {"failure", "error", "skipped"}:
+                excluded = next((reason for key, reason in not_applicable_map.items()
+                                 if key in label), None)
             if excluded is not None:
                 not_applicable_nodes.append({"node": label, "reason": excluded})
                 counts["not_applicable_count"] += 1
                 continue
             nodes.append(label)
             counts["collected"] += 1
-            tags = {child.tag for child in case}
             if "failure" in tags:
                 counts["failed"] += 1
                 failed_nodes.append(label)

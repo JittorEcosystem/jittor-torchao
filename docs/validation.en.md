@@ -21,8 +21,7 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 
 **Official suites / Ascend**
 
-- `smoke`: 2 collected, 2 passed, 0 failed, 0 skipped; hardware Ascend 910B3 (probe); commit `917da9cd03b4`
-  not applicable: upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda - the assertion requires that import never queries the GPU; Jittor must initialise its device at import, so the scenario does not apply
+- `smoke`: 3 collected, 3 passed, 0 failed, 0 skipped; hardware Ascend 910B3 (probe); commit `917da9cd03b4`
 
 <a id="quantize-llama-4"></a>
 
@@ -32,7 +31,7 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 
 | Device | Result | Uncovered |
 | --- | --- | --- |
-| CPU | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |
-| NVIDIA / CUDA | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |
+| CPU | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |
+| NVIDIA / CUDA | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
-| Ascend | Blocked | torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels |
+| Ascend | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |

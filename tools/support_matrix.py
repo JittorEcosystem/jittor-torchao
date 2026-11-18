@@ -49,6 +49,7 @@ LABELS = {
         "suite_line": "- `%s`：采集 %d、通过 %d、失败 %d、跳过 %d；硬件 %s；commit `%s`",
         "suite_fail": "  失败节点：%s",
         "no_suite": "尚无官方套件记录",
+        "runtime_patch": "  运行时：`%s`（固定的 2.0.2 构建加上所列提交的兼容修复）",
     },
     "en": {
         "support": "Feature and hardware support",
@@ -75,6 +76,7 @@ LABELS = {
         "suite_line": "- `%s`: %d collected, %d passed, %d failed, %d skipped; hardware %s; commit `%s`",
         "suite_fail": "  failing nodes: %s",
         "no_suite": "No official suite recorded yet",
+        "runtime_patch": "  runtime: `%s` (the pinned 2.0.2 build plus the listed compatibility fixes)",
     },
 }
 
@@ -262,6 +264,8 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
                                                 record.get("passed", 0), record.get("failed", 0),
                                                 record.get("skipped", 0), record.get("hardware"),
                                                 record.get("upstream_commit", "")[:12]))
+            if record.get("runtime_patch"):
+                lines.append(words["runtime_patch"] % record["runtime_patch"])
             if record.get("failed") or record.get("errors"):
                 lines.append(words["suite_fail"] % (", ".join(record.get("failed_nodes", [])[:5]) or "-"))
     by_example = {case.get("example"): case for case in scope["cases"]}

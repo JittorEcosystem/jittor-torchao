@@ -27,7 +27,7 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 
 | Device | Result | Uncovered |
 | --- | --- | --- |
-| CPU | Unverified | All configurations unverified |
-| NVIDIA / CUDA | Unverified | All configurations unverified |
+| CPU | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |
+| NVIDIA / CUDA | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
-| Ascend | Unverified | All configurations unverified |
+| Ascend | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |

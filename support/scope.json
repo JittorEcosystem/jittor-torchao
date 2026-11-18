@@ -23,10 +23,18 @@
       "official_paths": [],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": {
+            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
+            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+          }
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": {
+            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
+            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+          }
         },
         "rocm": {
           "status": "not_applicable",
@@ -36,7 +44,11 @@
           }
         },
         "ascend": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": {
+            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
+            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+          }
         }
       }
     }

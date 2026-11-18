@@ -21,8 +21,7 @@
 
 **官方套件 / Ascend**
 
-- `smoke`：采集 2、通过 2、失败 0、跳过 0；硬件 Ascend 910B3 (probe)；commit `917da9cd03b4`
-  不适用：upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda — 该断言要求导入期间不查询 GPU；Jittor 必须在 import 时初始化设备，场景不适用
+- `smoke`：采集 3、通过 3、失败 0、跳过 0；硬件 Ascend 910B3 (probe)；commit `917da9cd03b4`
 
 <a id="quantize-llama-4"></a>
 
@@ -32,7 +31,7 @@
 
 | 设备 | 结果 | 未覆盖范围 |
 | --- | --- | --- |
-| CPU | 阻塞 | torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel |
-| NVIDIA / CUDA | 阻塞 | torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel |
+| CPU | 阻塞 | 官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel |
+| NVIDIA / CUDA | 阻塞 | 官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel |
 | AMD / ROCm | 不适用 | ROCm 不在本仓范围内 |
-| Ascend | 阻塞 | torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel |
+| Ascend | 阻塞 | 官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel |

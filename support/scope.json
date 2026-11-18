@@ -25,15 +25,15 @@
         "cpu": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
-            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
+            "zh": "官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel",
+            "en": "The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels"
           }
         },
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
-            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
+            "zh": "官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel",
+            "en": "The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels"
           }
         },
         "rocm": {
@@ -46,8 +46,8 @@
         "ascend": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao 已可导入；官方 lean-import 套件 2/3，失败项断言“导入不得查询 GPU”，而 Jittor 在 import 时初始化设备，属于平台语义差异；量化示例仍需要 Triton/C++ kernel",
-            "en": "torchao now imports; the official lean-import suite is 2/3. The failing assertion requires that import never queries the GPU, while Jittor initializes its device during import; the quantisation examples still need Triton/C++ kernels"
+            "zh": "官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel",
+            "en": "The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels"
           }
         }
       }

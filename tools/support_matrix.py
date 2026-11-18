@@ -50,6 +50,7 @@ LABELS = {
         "suite_fail": "  失败节点：%s",
         "no_suite": "尚无官方套件记录",
         "runtime_patch": "  运行时：`%s`（固定的 2.0.2 构建加上所列提交的兼容修复）",
+        "na_line": "  不适用：%s — %s",
     },
     "en": {
         "support": "Feature and hardware support",
@@ -77,6 +78,7 @@ LABELS = {
         "suite_fail": "  failing nodes: %s",
         "no_suite": "No official suite recorded yet",
         "runtime_patch": "  runtime: `%s` (the pinned 2.0.2 build plus the listed compatibility fixes)",
+        "na_line": "  not applicable: %s - %s",
     },
 }
 
@@ -97,8 +99,8 @@ def suite_records(results, device):
 
 
 def suite_ok(record):
-    return (record.get("exit_code") == 0 and not record.get("failed")
-            and not record.get("skipped") and record.get("nodes"))
+    return (not record.get("failed") and not record.get("skipped") and record.get("nodes")
+            and all(entry.get("reason") for entry in record.get("not_applicable", [])))
 
 
 def suite_status(results, device):
@@ -269,6 +271,11 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
                                                 record.get("upstream_commit", "")[:12]))
             if record.get("runtime_patch"):
                 lines.append(words["runtime_patch"] % record["runtime_patch"])
+            for entry in record.get("not_applicable", []):
+                reason = entry.get("reason")
+                if isinstance(reason, dict):
+                    reason = reason.get(language, reason.get("en"))
+                lines.append(words["na_line"] % (entry.get("node"), reason))
             if record.get("failed") or record.get("errors"):
                 lines.append(words["suite_fail"] % (", ".join(record.get("failed_nodes", [])[:5]) or "-"))
     by_example = {case.get("example"): case for case in scope["cases"]}

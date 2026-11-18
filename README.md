@@ -14,7 +14,7 @@
 | jittor-compat | 2.0.2 / `0a23c241` |
 | 本 adapter | 2.0.0.dev1 （开发版） |
 
-已通过 **7 项 host 契约与工具测试**（pin 自洽、任务/范围模型、文档生成、打包检查）；
+已通过 **10 项 host 契约与工具测试**（pin 自洽、任务/范围模型、文档生成、打包检查）；
 `support/tasks.json` 登记了 1 个**上游固定提交的官方示例**（路径与入口见
 [功能与芯片支持](docs/support.md)），但本 checkout **尚未在设备上验证**，
 CPU/CUDA/ROCm/Ascend 均无执行记录。支持表只声明边界，任何“可用”的结论都需要按
@@ -42,8 +42,9 @@ CPU/CUDA/ROCm/Ascend 均无执行记录。支持表只声明边界，任何“�
 
 ```text
 jittor_torchao/    torchao 专属适配代码与 pin
-upstream/             固定版本的官方来源、示例清单与测试选择
+upstream/             固定版本的官方来源、示例清单、官方测试快照与选择
 tests/                adapter 自身测试
+examples/             本仓最小接入示例（任务指向上游官方示例）
 support/              支持声明、任务表与当前证据
 tools/                测试、支持页生成、打包检查
 docs/                 面向使用者与维护者的文档

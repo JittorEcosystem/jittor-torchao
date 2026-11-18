@@ -26,5 +26,19 @@ class TestPins(unittest.TestCase):
         self.assertEqual(text["framework_commit"], pkg.pins.FRAMEWORK_COMMIT)
 
 
+    def test_runtime_guard_rejects_a_different_pin(self):
+        good = {"jittor": pkg.pins.FRAMEWORK_VERSION,
+                "jittor-compat": pkg.pins.FRAMEWORK_VERSION,
+                pkg.pins.UPSTREAM_PACKAGE: pkg.pins.UPSTREAM_VERSION}
+        self.assertTrue(pkg.verify_runtime(good))
+        bad = dict(good, jittor="0.0.1")
+        with self.assertRaises(RuntimeError):
+            pkg.verify_runtime(bad)
+        missing = dict(good)
+        missing.pop(pkg.pins.UPSTREAM_PACKAGE)
+        with self.assertRaises(RuntimeError):
+            pkg.verify_runtime(missing)
+
+
 if __name__ == "__main__":
     unittest.main()

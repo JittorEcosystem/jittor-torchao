@@ -3,7 +3,8 @@
 ```bash
 python tools/run_host_tests.py           # pins, task/scope model, upstream example inventory (pytest)
 python tools/check_package.py            # artifact check (after python -m build)
-python tools/support_matrix.py --check   # pages match support/
+python tools/support_matrix.py --check   # pages and snapshot match support/
+python tools/run_upstream_tests.py --suite smoke --evidence "$STATE/smoke.json"
 ```
 
 Host contracts prove the pin is self-consistent, the task and scope model agree and

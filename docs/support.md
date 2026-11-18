@@ -2,7 +2,7 @@
 
 [中文](support.md) · [English](support.en.md)
 
-单测优先；其余按常用核心任务排序。状态是声明的支持边界，不是本 checkout 跑过的结果。
+单测优先；其余按常用核心任务排序。状态是声明的支持边界，只有在绑定当前 pin 的真实执行记录之后才会变成已验证。
 
 | 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 | --- | --- | --- | --- | --- |

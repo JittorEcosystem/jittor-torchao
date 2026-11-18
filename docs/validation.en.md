@@ -32,6 +32,6 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 | Device | Result | Uncovered |
 | --- | --- | --- |
 | CPU | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |
-| NVIDIA / CUDA | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |
+| NVIDIA / CUDA | Blocked | Measured on an RTX 4090: with the compat changes in Jittor/jittor#18190, `import torchao` completes (without them it still fails on torch.sparse.SparseSemiStructuredTensor and friends). The official quantize_llama_4.py example additionally needs mslk and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights, which this environment does not have. |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
 | Ascend | Blocked | The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels |

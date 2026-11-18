@@ -28,6 +28,6 @@
 | 设备 | 结果 | 未覆盖范围 |
 | --- | --- | --- |
 | CPU | 未验证 | 全部配置未验证 |
-| NVIDIA / CUDA | 未验证 | 全部配置未验证 |
+| NVIDIA / CUDA | 阻塞 | RTX 4090 实测：torchao 0.18.0 导入即执行 from torch.sparse._triton_ops_meta import get_meta, minimize, update，jittor-compat 未提供该模块（ModuleNotFoundError）；官方示例另需 mslk 与 gated 的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重。 |
 | AMD / ROCm | 不适用 | ROCm 不在本仓范围内 |
 | Ascend | 未验证 | 全部配置未验证 |

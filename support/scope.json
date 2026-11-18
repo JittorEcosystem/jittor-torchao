@@ -26,7 +26,11 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": {
+            "zh": "RTX 4090 实测：torchao 0.18.0 导入即执行 from torch.sparse._triton_ops_meta import get_meta, minimize, update，jittor-compat 未提供该模块（ModuleNotFoundError）；官方示例另需 mslk 与 gated 的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重。",
+            "en": "Measured on an RTX 4090: importing torchao 0.18.0 runs from torch.sparse._triton_ops_meta import get_meta, minimize, update, which jittor-compat does not provide (ModuleNotFoundError); the official example additionally needs mslk and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights."
+          }
         },
         "rocm": {
           "status": "not_applicable",

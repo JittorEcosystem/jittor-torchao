@@ -28,6 +28,6 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 | Device | Result | Uncovered |
 | --- | --- | --- |
 | CPU | Unverified | All configurations unverified |
-| NVIDIA / CUDA | Unverified | All configurations unverified |
+| NVIDIA / CUDA | Blocked | Measured on an RTX 4090: importing torchao 0.18.0 runs from torch.sparse._triton_ops_meta import get_meta, minimize, update, which jittor-compat does not provide (ModuleNotFoundError); the official example additionally needs mslk and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights. |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
 | Ascend | Unverified | All configurations unverified |

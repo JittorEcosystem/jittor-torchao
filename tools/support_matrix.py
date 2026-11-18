@@ -131,7 +131,7 @@ def check(scope, tasks, results, lock, compat, suites):
         if not paths:
             raise ValueError("empty official suite: " + name)
         for rel in paths:
-            if not (snapshot / rel).is_file():
+            if not (snapshot / rel.split("::", 1)[0]).is_file():
                 raise ValueError("suite " + name + " names a file outside the snapshot: " + rel)
     for run_id, record in results.get("suites", {}).items():
         if record.get("device") not in DEVICES:

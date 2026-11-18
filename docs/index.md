@@ -1,8 +1,11 @@
-# 使用文档
+# 文档
 
-- [快速开始](quickstart.md)
+[中文](index.md) · [English](index.en.md)
+
+- [安装与使用](quickstart.md)
+- [功能与芯片支持](support.md)
+- [测试与验证](testing.md)
+- [测速](benchmarks.md)
 - [上游指南](upstream-guide.md)
-- [测试](testing.md)
-- [支持范围](support.md)
-- [验证状态](validation.md)
-- [开发](development.md)
+- [开发与维护](development.md)
+- [验证记录](validation.md)

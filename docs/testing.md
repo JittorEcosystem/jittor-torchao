@@ -1,9 +1,10 @@
-# 测试
+# 测试与验证
 
 ```bash
-python tools/run_host_tests.py           # pin 与主机契约（pytest）
+python tools/run_host_tests.py           # pin、任务/范围模型与示例解析（pytest）
 python tools/check_package.py            # 打包产物检查（需要先 python -m build）
-python tools/support_matrix.py --check   # 支持页是否与 support/tasks.json 一致
+python tools/support_matrix.py --check   # 支持页/验证页是否与 support/ 一致
 ```
 
-主机契约只证明 pin 自洽、文档一致；它不证明任何设备能力。
+主机契约只证明 pin 自洽、任务与范围模型一致、示例可解析；它不证明任何设备能力。
+设备结论按[开发与维护](development.md)的验收等级记录到[验证记录](validation.md)。

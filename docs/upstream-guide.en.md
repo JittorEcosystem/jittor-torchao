@@ -4,5 +4,7 @@ Upstream: https://github.com/pytorch/ao @ `917da9cd03b4f7c3653987b7cd73d1beeb1b5
 
 - The official tests live in the upstream checkout (`tests/` or `test/`); run them the
   upstream way;
-- `tools/run_upstream_tests.py` only fixes the command so a run can be recorded;
+- No upstream snapshot is vendored here: `upstream/lock.json` fixes the source and
+  `support/upstream-suites.json` records runnable selections; see `upstream/README.md`
+  for why;
 - Failures are recorded as upstream defects here, never worked around.

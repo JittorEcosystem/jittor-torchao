@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "package": "torchao",
+  "repository": "https://github.com/pytorch/ao",
+  "version": "v0.18.0",
+  "commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+  "snapshot": false,
+  "interpretation": "The official source, tests and weights are fetched from upstream at this commit; no snapshot is vendored."
+}

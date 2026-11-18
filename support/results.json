@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "host": {
+    "passed": 8,
+    "skipped": 0,
+    "command": "python tools/run_host_tests.py"
+  },
+  "official_runs": {}
+}

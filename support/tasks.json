@@ -1,31 +1,6 @@
 {
-  "schema_version": 1,
-  "tasks": [
-    {
-      "id": "unit-tests",
-      "zh": {
-        "id": "unit-tests",
-        "name": "主机契约（pin / 文档生成 / 打包）",
-        "state": "已验证"
-      },
-      "en": {
-        "id": "unit-tests",
-        "name": "Host contracts (pin / documentation generation / packaging)",
-        "state": "verified"
-      }
-    },
-    {
-      "id": "quantization",
-      "zh": {
-        "id": "quantization",
-        "name": "量化算子与推理",
-        "state": "未验证"
-      },
-      "en": {
-        "id": "quantization",
-        "name": "Quantisation operators and inference",
-        "state": "unverified"
-      }
-    }
-  ]
+  "examples/quantization.py": {
+    "zh": "量化算子与推理",
+    "en": "Quantisation operators and inference"
+  }
 }

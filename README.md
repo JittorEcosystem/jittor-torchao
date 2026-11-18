@@ -2,48 +2,53 @@
 
 [English](README.en.md) · [使用文档](docs/index.md)
 
-为固定版本的 **torchao** 提供 **Jittor + jittor.compat** 集成：安装并启用 compat 后，
-继续使用官方 API 与官方测试。本仓只维护 pin、主机契约与验证状态，不修改上游代码。
+为固定版本的 **torchao** 提供 **Jittor + jittor-compat** 集成。安装并启用 Jittor 前端后，
+在已注明的支持范围内继续使用官方 API；本仓维护集成边界与证据，不修改上游代码。
 
 ## 版本与状态
 
-| 组件 | 固定版本 |
-| --- | --- |
-| 本包 | `2.0.0.dev1` |
+| 组件 | 配套版本 |
+|---|---|
 | torchao | v0.18.0 / `917da9cd` |
-| Jittor core | `2.0.2` / `0a23c241` |
-| jittor-compat | `2.0.2` / `0a23c241` |
+| Jittor core | 2.0.2 / `0a23c241` |
+| jittor-compat | 2.0.2 / `0a23c241` |
+| 本 adapter | 2.0.0.dev1 （开发版） |
 
-本 checkout **尚未在设备上验证**：验证页只记录 pin 与声明边界；任何"可用"的结论都需要
-按[开发](docs/development.md)的规则补上真实运行证据。
+已通过 **8 项 host 契约与工具测试**（pin 自洽、任务/范围模型、示例可解析、文档生成、
+打包检查）；`examples/` 下 1 个官方 API 示例已登记为任务，但本 checkout
+**尚未在设备上验证**，CPU/CUDA/ROCm/Ascend 均无执行记录。[功能与芯片支持](docs/support.md)
+只声明边界，任何“可用”的结论都需要按[开发与维护](docs/development.md)的规则补上真实运行证据。
 
-## 三步开始
+## 开始使用
 
-1. 按[快速开始](docs/quickstart.md)建立独立 Jittor 环境并启用 compat shim。
-2. 在 pin 的上游提交上安装 torchao，照常使用官方 API。
-3. 跑 `python tools/run_host_tests.py` 与 `python tools/check_package.py`。
+1. 按[安装与使用](docs/quickstart.md)建立独立 Jittor 环境并启用 compat。
+2. 在 pin 的上游提交上安装 torchao，照常使用官方 API；`examples/` 是最小起点。
+3. 确认功能边界后，按[测速指南](docs/benchmarks.md)测量本库的常用任务。
 
 ## 文档
 
-| 任务 | 文档 |
-| --- | --- |
-| 安装与首次运行 | [快速开始](docs/quickstart.md) |
-| 上游测试怎么跑 | [上游指南](docs/upstream-guide.md) |
-| 主机契约 | [测试](docs/testing.md) |
-| 支持范围 | [支持范围](docs/support.md) |
-| 验证状态 | [验证状态](docs/validation.md) |
-| 维护本仓 | [开发](docs/development.md) |
+| 我要做什么 | 入口 |
+|---|---|
+| 安装并尝试运行 | [安装与使用](docs/quickstart.md) |
+| 查询某功能、某芯片是否支持 | [功能与芯片支持](docs/support.md) |
+| 查看选定配置与执行证据 | [验证记录](docs/validation.md) |
+| 运行测试、查看当前验收 | [测试与验证](docs/testing.md) |
+| 比较延迟与吞吐 | [测速](docs/benchmarks.md) |
+| 升级适配或创建其他库的 adapter | [开发与维护](docs/development.md) |
 
 ## 仓库结构
 
 ```text
-jittor_torchao/    pin 与版本口径
-tests/       主机契约
-tools/       宿主测试、支持页生成与打包检查
-support/     任务顺序与支持声明
-docs/        面向使用者与维护者的文档
+jittor_torchao/    torchao 专属适配代码与 pin
+upstream/             固定版本的官方来源与测试选择
+tests/                adapter 自身测试
+examples/             最小官方 API 示例
+support/              支持声明、任务表与当前证据
+tools/                测试、支持页生成、打包检查
+docs/                 面向使用者与维护者的文档
 ```
 
 每个下游项目独立维护一个仓库；通用计算能力修回 Jittor，Torch 公共语义修回 compat。
+本仓维护集成代码和该库专属测试。
 
-[许可证](LICENSE.txt)
+[许可证](LICENSE.txt) · [官方 torchao](https://github.com/pytorch/ao)

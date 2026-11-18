@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Render the support and validation pages from `support/tasks.json`.
+"""Render the support and validation pages from support/scope.json and support/tasks.json.
 
-The JSON is the only maintained order; both languages are rendered from it, so
-a translation cannot reorder the claims. `--check` fails when a page is stale.
+`support/tasks.json` maps every example under `examples/` to its bilingual title;
+`support/scope.json` declares each case with its per-backend status. Both languages
+are rendered from the same data, so a translation cannot reorder the claims.
+`--check` fails when a page is stale.
 """
 
 import argparse
@@ -11,30 +13,152 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+DEVICES = ("cpu", "cuda", "rocm", "ascend")
+STATUSES = ("unverified", "bounded_pass", "blocked", "not_applicable")
+COLUMNS = ("CPU", "NVIDIA / CUDA", "AMD / ROCm", "Ascend")
 
-TITLES = {
-    "support": {"zh": "# 支持范围", "en": "# Support"},
-    "validation": {"zh": "# 验证状态", "en": "# Validation"},
-}
-NOTES = {
-    "support": {
-        "zh": "状态是声明的支持边界，不是本 checkout 跑过的结果；每一行的证据见验证页。",
-        "en": "The state is the declared support boundary, not what this checkout has run; every row's evidence is on the validation page.",
+LABELS = {
+    "zh": {
+        "support": "功能与芯片支持",
+        "validation": "验证记录",
+        "tasks": "任务",
+        "unit": "单测",
+        "device": "设备",
+        "result": "结果",
+        "scope": "未覆盖范围",
+        "unverified": "未验证",
+        "bounded_pass": "已验证",
+        "blocked": "阻塞",
+        "not_applicable": "不适用",
+        "intro": "单测优先；其余按常用核心任务排序。状态是声明的支持边界，不是本 checkout 跑过的结果。",
+        "val_intro": "与支持表由同一份范围和证据生成，每项任务有固定章节。",
+        "host": "已记录 host：%d 项通过、%d 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、示例解析与打包契约，不是设备验收。",
+        "all_unverified": "全部配置未验证",
+        "no_config": "尚未登记配置",
+        "example": "示例",
     },
-    "validation": {
-        "zh": "本 checkout 的主机契约见 `docs/testing.md`；设备侧结论需要真实执行才能填写。",
-        "en": "Host contracts for this checkout are in `docs/testing.md`; device claims require real execution to fill in.",
+    "en": {
+        "support": "Feature and hardware support",
+        "validation": "Validation",
+        "tasks": "Task",
+        "unit": "Unit tests",
+        "device": "Device",
+        "result": "Result",
+        "scope": "Uncovered",
+        "unverified": "Unverified",
+        "bounded_pass": "Verified",
+        "blocked": "Blocked",
+        "not_applicable": "Not applicable",
+        "intro": "Unit tests first, then the common core tasks. A state is the declared support boundary, not what this checkout has run.",
+        "val_intro": "Rendered from the same scope and evidence as the support table; every task has a fixed section.",
+        "host": "Recorded host: %d passed, %d skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, example parsing and packaging only; no device acceptance.",
+        "all_unverified": "All configurations unverified",
+        "no_config": "No configuration registered",
+        "example": "Example",
     },
 }
 
 
-def render(tasks, language, page):
-    lines = [TITLES[page][language], "", NOTES[page][language], "",
-             "| id | " + ("任务" if language == "zh" else "task") + " | " + ("状态" if language == "zh" else "state") + " |",
-             "| --- | --- | --- |"]
-    for task in tasks["tasks"]:
-        row = task[language]
-        lines.append("| `%s` | %s | %s |" % (row["id"], row["name"], row["state"]))
+def load():
+    scope = json.loads((ROOT / "support" / "scope.json").read_text(encoding="utf-8"))
+    tasks = json.loads((ROOT / "support" / "tasks.json").read_text(encoding="utf-8"))
+    results = json.loads((ROOT / "support" / "results.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "upstream" / "lock.json").read_text(encoding="utf-8"))
+    compat = json.loads((ROOT / "compatibility.json").read_text(encoding="utf-8"))
+    return scope, tasks, results, lock, compat
+
+
+def check(scope, tasks, results, lock, compat):
+    if compat["upstream"]["commit"] != lock["commit"]:
+        raise ValueError("compatibility.json and upstream/lock.json disagree on the commit")
+    if compat["upstream"]["version"] != lock["version"]:
+        raise ValueError("compatibility.json and upstream/lock.json disagree on the version")
+    by_id = {}
+    for case in scope["cases"] + scope.get("upstream_features", []):
+        if case["id"] in by_id:
+            raise ValueError("duplicate case " + case["id"])
+        by_id[case["id"]] = case
+        if set(case["backends"]) != set(DEVICES):
+            raise ValueError("case " + case["id"] + " must list every backend")
+        for device, claim in case["backends"].items():
+            if claim["status"] not in STATUSES:
+                raise ValueError("invalid status in " + case["id"] + "/" + device)
+            if claim["status"] != "unverified" and not claim.get("scope"):
+                raise ValueError("case " + case["id"] + "/" + device + " needs a recorded scope")
+            if isinstance(claim.get("scope"), dict) and set(claim["scope"]) != {"zh", "en"}:
+                raise ValueError("case " + case["id"] + "/" + device + " needs both languages in scope")
+    if set(tasks) != {"examples/%s.py" % case["id"] for case in by_id.values()}:
+        raise ValueError("support/tasks.json must map exactly one example per case")
+    for path, title in tasks.items():
+        if not (ROOT / path).is_file():
+            raise ValueError("task example does not exist: " + path)
+        if not title.get("zh") or not title.get("en"):
+            raise ValueError("task needs both languages: " + path)
+    for run_id, record in results.get("official_runs", {}).items():
+        if record.get("case") not in by_id:
+            raise ValueError("evidence names an unknown case: " + run_id)
+    return by_id
+
+
+def task_status(case, device):
+    return case["backends"][device]["status"]
+
+
+def device_label(device):
+    return {"cpu": "CPU", "cuda": "NVIDIA / CUDA", "rocm": "AMD / ROCm", "ascend": "Ascend"}[device]
+
+
+def support_page(scope, tasks, results, lock, compat, language):
+    words = LABELS[language]
+    host = results.get("host", {})
+    host_ok = host.get("passed", 0) > 0 and host.get("skipped", 0) == 0
+    lines = ["# " + words["support"], "", "[中文](support.md) · [English](support.en.md)", "",
+             words["intro"], "",
+             "| " + words["tasks"] + " | " + " | ".join(COLUMNS) + " |",
+             "| --- | --- | --- | --- | --- |"]
+    cells = [words["bounded_pass"] if (host_ok and device == "cpu") else words["unverified"]
+             for device in DEVICES]
+    lines.append("| [" + words["unit"] + "](testing.md) | " + " | ".join(cells) + " |")
+    by_id = {case["id"]: case for case in scope["cases"]}
+    for path in tasks:
+        case = by_id[pathlib.PurePosixPath(path).stem]
+        title = tasks[path][language]
+        link = "../" + path
+        cells = [words[task_status(case, device)] for device in DEVICES]
+        lines.append("| [%s](%s) | %s |" % (title, link, " | ".join(cells)))
+    return "\n".join(lines) + "\n"
+
+
+def validation_page(scope, tasks, results, lock, compat, language):
+    words = LABELS[language]
+    host = results.get("host", {})
+    host_ok = host.get("passed", 0) > 0 and host.get("skipped", 0) == 0
+    lines = ["# " + words["validation"], "", "[中文](validation.md) · [English](validation.en.md)", "",
+             words["val_intro"], "", "[支持范围](support.md) · [测试说明](testing.md)", "",
+             '<a id="unit-tests"></a>', "", "## " + words["unit"], "",
+             words["host"] % (host.get("passed", 0), host.get("skipped", 0)), "",
+             "| " + words["device"] + " | " + words["result"] + " |", "| --- | --- |"]
+    for device in DEVICES:
+        state = words["bounded_pass"] if (host_ok and device == "cpu") else words["unverified"]
+        lines.append("| %s | %s |" % (device_label(device), state))
+    by_id = {case["id"]: case for case in scope["cases"]}
+    for path in tasks:
+        case = by_id[pathlib.PurePosixPath(path).stem]
+        title = tasks[path][language]
+        link = "../" + path
+        lines += ["", '<a id="%s"></a>' % case["id"], "", "## " + title, "",
+                  "%s: [`%s`](%s)" % (words["example"], path, link), "",
+                  "| " + words["device"] + " | " + words["result"] + " | " + words["scope"] + " |",
+                  "| --- | --- | --- |"]
+        for device in DEVICES:
+            claim = case["backends"][device]
+            state = words[claim["status"]]
+            scope_text = claim.get("scope")
+            if isinstance(scope_text, dict):
+                scope_text = scope_text[language]
+            uncovered = scope_text or (words["all_unverified"] if claim["status"] == "unverified"
+                                       else words["no_config"])
+            lines.append("| %s | %s | %s |" % (device_label(device), state, uncovered))
     return "\n".join(lines) + "\n"
 
 
@@ -42,11 +166,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    tasks = json.loads((ROOT / "support" / "tasks.json").read_text(encoding="utf-8"))
+    scope, tasks, results, lock, compat = load()
+    check(scope, tasks, results, lock, compat)
     pages = {}
-    for page in ("support", "validation"):
-        pages[ROOT / "docs" / (page + ".md")] = render(tasks, "zh", page)
-        pages[ROOT / "docs" / (page + ".en.md")] = render(tasks, "en", page)
+    for language in ("zh", "en"):
+        suffix = "" if language == "zh" else ".en"
+        pages[ROOT / "docs" / ("support" + suffix + ".md")] = support_page(
+            scope, tasks, results, lock, compat, language)
+        pages[ROOT / "docs" / ("validation" + suffix + ".md")] = validation_page(
+            scope, tasks, results, lock, compat, language)
     failed = False
     for path, text in pages.items():
         if args.check:

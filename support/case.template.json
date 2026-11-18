@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "title": {
+    "en": "",
+    "zh": ""
+  },
+  "official_paths": [],
+  "backends": {
+    "cpu": {
+      "status": "unverified"
+    },
+    "cuda": {
+      "status": "unverified"
+    },
+    "rocm": {
+      "status": "unverified"
+    },
+    "ascend": {
+      "status": "unverified"
+    }
+  }
+}

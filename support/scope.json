@@ -10,5 +10,34 @@
     "modifying the upstream checkout",
     "device support claims without a recorded run",
     "ROCm"
-  ]
+  ],
+  "cases": [
+    {
+      "id": "quantization",
+      "title": {
+        "zh": "量化算子与推理",
+        "en": "Quantisation operators and inference"
+      },
+      "official_paths": [],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "not_applicable",
+          "scope": {
+            "zh": "ROCm 不在本仓范围内",
+            "en": "ROCm is out of scope for this repository"
+          }
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    }
+  ],
+  "upstream_features": []
 }

@@ -16,7 +16,7 @@ modifies no upstream code.
 | jittor-compat | 2.0.2 / `0a23c241` |
 | This adapter | 2.0.0.dev1 (development) |
 
-**7 host contracts and tooling tests** pass (pin agreement, task/scope
+**10 host contracts and tooling tests** pass (pin agreement, task/scope
 model, documentation rendering and packaging); `support/tasks.json` registers
 1 **official upstream examples at the pinned commit** (paths and entry points
 on the [support page](docs/support.en.md)), but this checkout has **not been validated on
@@ -46,8 +46,9 @@ declares the boundary only; any usability claim needs a real run as
 
 ```text
 jittor_torchao/   the torchao adapter code and the pin
-upstream/             the pinned official source, example inventory and test selections
+upstream/             the pinned source, example inventory, official test snapshot and selections
 tests/                adapter tests
+examples/             the repository's minimal integration example
 support/              the support declaration, task map and current evidence
 tools/                tests, support-page rendering, packaging check
 docs/                 user and maintainer documentation

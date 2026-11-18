@@ -17,5 +17,10 @@
   commit, to its title. The paths are upstream paths, not local copies: the
   repository vendors no examples. `support/scope.json` declares the cases and
   their per-backend status; both pages render from these two files.
+- `upstream/snapshot/` is a verbatim copy of the selected official tests and their
+  licence at the pinned commit; never edit it. `upstream/lock.json` records each
+  file's SHA-256 and `support/upstream-suites.json` the runnable selections; the
+  host contracts fail when either drifts. `examples/minimal.py` is the repository's
+  own integration smoke, not a task.
 - Stage explicit paths; do not use `git add -A`. Run `tools/run_host_tests.py`
   and `tools/check_package.py` before publishing.

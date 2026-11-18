@@ -10,7 +10,7 @@
 
 ## 单测
 
-已记录 host：7 项通过、0 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游示例清单与打包契约，不是设备验收。
+已记录 host：10 项通过、0 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游快照与打包契约，不是设备验收。
 
 | 设备 | 结果 |
 | --- | --- |

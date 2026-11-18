@@ -1,5 +1,6 @@
-"""The task map, the scope model and the upstream example inventory have to agree."""
+"""The task map, the scope model and the upstream snapshot have to agree."""
 
+import hashlib
 import json
 import pathlib
 import unittest
@@ -33,6 +34,29 @@ class TestSupport(unittest.TestCase):
             self.assertEqual(set(case["backends"]), {"cpu", "cuda", "rocm", "ascend"}, case["id"])
             for device, claim in case["backends"].items():
                 self.assertIn(claim["status"], allowed, (case["id"], device))
+
+    def test_upstream_snapshot_matches_the_lock(self):
+        lock = load("upstream/lock.json")
+        root = ROOT / lock.get("snapshot_root", "upstream/snapshot")
+        self.assertTrue(lock["files"], "the snapshot records no files")
+        for rel, expected in lock["files"].items():
+            path = root / rel
+            self.assertTrue(path.is_file(), rel)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected, rel)
+        licence = lock.get("license") or {}
+        if licence:
+            path = root / licence["path"]
+            self.assertTrue(path.is_file(), licence["path"])
+
+    def test_official_suites_name_snapshot_files(self):
+        lock = load("upstream/lock.json")
+        root = ROOT / lock.get("snapshot_root", "upstream/snapshot")
+        suites = load("support/upstream-suites.json")["suites"]
+        self.assertTrue(suites, "no official suite is selected")
+        for name, paths in suites.items():
+            self.assertTrue(paths, name)
+            for rel in paths:
+                self.assertTrue((root / rel).is_file(), (name, rel))
 
     def test_lock_matches_the_compatibility_pin(self):
         lock = load("upstream/lock.json")

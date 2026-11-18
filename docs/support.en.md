@@ -2,7 +2,7 @@
 
 [中文](support.md) · [English](support.en.md)
 
-Unit tests first, then the common core tasks. A state is the declared support boundary, not what this checkout has run.
+Unit tests first, then the common core tasks. A state is the declared support boundary; it becomes verified only after a real run bound to the current pin.
 
 | Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 | --- | --- | --- | --- | --- |

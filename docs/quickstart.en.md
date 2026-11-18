@@ -2,8 +2,9 @@
 
 1. Install Jittor `2.0.2` (`0a23c2410cf3571e15200466b4caf4019f90d8cf`) and enable `jittor.compat` (`JITTOR_TORCH_SHIM=1`);
 2. Check out upstream `https://github.com/pytorch/ao` at the pinned commit `917da9cd03b4f7c3653987b7cd73d1beeb1b5807`;
-3. Run the official examples inside that checkout as their own documentation says (task
-   list and entry points on the [support page](support.en.md));
+3. Confirm the integration with `python examples/minimal.py`, then run the official
+   examples inside that checkout as their own documentation says (task list and entry
+   points on the [support page](support.en.md));
 4. Run the [upstream tests](upstream-guide.en.md) once and record the environment,
    device count and result on the [validation page](validation.en.md).
 

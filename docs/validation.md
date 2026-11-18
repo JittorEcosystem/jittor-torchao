@@ -19,7 +19,7 @@
 | AMD / ROCm | 未验证 |
 | Ascend | 未验证 |
 
-<a id="llama-quantize"></a>
+<a id="quantize-llama-4"></a>
 
 ## LLaMA 量化（quantize_）
 

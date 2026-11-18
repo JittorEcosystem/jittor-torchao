@@ -14,7 +14,7 @@
   ],
   "cases": [
     {
-      "id": "llama-quantize",
+      "id": "quantize-llama-4",
       "example": "examples/quantize_llama_4.py",
       "title": {
         "zh": "LLaMA 量化（quantize_）",

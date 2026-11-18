@@ -19,7 +19,7 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 | AMD / ROCm | Unverified |
 | Ascend | Unverified |
 
-<a id="llama-quantize"></a>
+<a id="quantize-llama-4"></a>
 
 ## LLaMA quantisation with quantize_
 

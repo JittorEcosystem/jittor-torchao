@@ -18,6 +18,24 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+
+def measured_hardware():
+    """Read the accelerator identity from the vendor tool, not from a typed label."""
+    import re
+    for command in (["npu-smi", "info"],
+                    ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]):
+        try:
+            out = subprocess.run(command, capture_output=True, text=True, timeout=30).stdout
+        except Exception:
+            continue
+        match = re.search(r"\b(910[A-Z]?\d*[A-Z0-9-]*)\b", out)
+        if match:
+            return "Ascend " + match.group(1), out[:4000]
+        match = re.search(r"(NVIDIA[^\n,]+)", out)
+        if match:
+            return match.group(1).strip(), out[:4000]
+    return "", ""
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
@@ -43,6 +61,13 @@ def main(argv=None):
     parser.add_argument("--pytest-arg", action="append", default=[])
     args = parser.parse_args(argv)
     lock = json.loads((ROOT / "upstream" / "lock.json").read_text(encoding="utf-8"))
+    framework = json.loads((ROOT / "compatibility.json").read_text(encoding="utf-8"))["framework_source"]
+    probed, probe_output = measured_hardware()
+    if args.hardware and probed and args.hardware != probed:
+        parser.error("--hardware %r differs from the measured %r" % (args.hardware, probed))
+    hardware = args.hardware or probed
+    if not hardware:
+        parser.error("no hardware identity: pass --hardware or make npu-smi/nvidia-smi available")
     suites = json.loads((ROOT / "support" / "upstream-suites.json").read_text(encoding="utf-8"))["suites"]
     if args.suite not in suites:
         parser.error("unknown suite: " + args.suite)
@@ -80,7 +105,12 @@ def main(argv=None):
         "schema_version": 1,
         "backend": "jittor",
         "device": args.device,
-        "hardware": args.hardware,
+        "hardware": hardware,
+        "hardware_source": "probe" if probed else "argument",
+        "hardware_probe": probe_output,
+        "framework_commit": framework.get("commit"),
+        "framework_repository": framework.get("repository"),
+        "integration_branch": framework.get("integration_branch"),
         "suite": args.suite,
         "suites": {args.suite: suites[args.suite]},
         "command": command,

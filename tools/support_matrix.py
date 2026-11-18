@@ -260,9 +260,12 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
             continue
         lines += ["", "**" + words["suites"] + " / " + device_label(device) + "**", ""]
         for record in records:
+            if record.get("framework_commit") and record["framework_commit"] != compat["framework_source"]["commit"]:
+                raise ValueError("suite record used a different framework commit")
             lines.append(words["suite_line"] % (record.get("suite"), record.get("collected", 0),
                                                 record.get("passed", 0), record.get("failed", 0),
-                                                record.get("skipped", 0), record.get("hardware"),
+                                                record.get("skipped", 0),
+                                                "%s%s" % (record.get("hardware"), " (" + str(record["hardware_source"]) + ")" if record.get("hardware_source") else ""),
                                                 record.get("upstream_commit", "")[:12]))
             if record.get("runtime_patch"):
                 lines.append(words["runtime_patch"] % record["runtime_patch"])

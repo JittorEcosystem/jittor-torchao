@@ -6,5 +6,5 @@ Unit tests first, then the common core tasks. A state is upgraded only after a r
 
 | Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 | --- | --- | --- | --- | --- |
-| [Unit tests](testing.md) | Unverified | Unverified | Unverified | Unverified |
+| [Unit tests](testing.md) | Unverified | Unverified | Unverified | Partially verified |
 | [LLaMA quantisation with quantize_](https://github.com/pytorch/ao/blob/917da9cd03b4f7c3653987b7cd73d1beeb1b5807/examples/quantize_llama_4.py) | Blocked | Blocked | Not applicable | Blocked |

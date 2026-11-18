@@ -6,5 +6,57 @@
     "command": "python tools/run_host_tests.py"
   },
   "official_runs": {},
-  "suites": {}
+  "suites": {
+    "smoke:ascend": {
+      "schema_version": 1,
+      "backend": "jittor",
+      "device": "ascend",
+      "hardware": "Ascend 910B3",
+      "hardware_source": "probe",
+      "hardware_probe": "+------------------------------------------------------------------------------------------------+\n| npu-smi 25.5.1                   Version: 25.5.1                                               |\n+---------------------------+---------------+----------------------------------------------------+\n| NPU   Name                | Health        | Power(W)    Temp(C)           Hugepages-Usage(page)|\n| Chip                      | Bus-Id        | AICore(%)   Memory-Usage(MB)  HBM-Usage(MB)        |\n+===========================+===============+====================================================+\n| 0     910B3               | OK            | 198.0       55                0    / 0             |\n| 0                         | 0000:C1:00.0  | 60          0    / 0          28255/ 65536         |\n+===========================+===============+====================================================+\n| 1     910B3               | OK            | 89.7        37                0    / 0             |\n| 0                         | 0000:C2:00.0  | 0           0    / 0          57279/ 65536         |\n+===========================+===============+====================================================+\n| 2     910B3               | OK            | 88.5        39                0    / 0             |\n| 0                         | 0000:81:00.0  | 0           0    / 0          3471 / 65536         |\n+===========================+===============+====================================================+\n| 3     910B3               | OK            | 203.9       54                0    / 0             |\n| 0                         | 0000:82:00.0  | 71          0    / 0          21658/ 65536         |\n+===========================+===============+====================================================+\n| 4     910B3               | OK            | 95.4        44                0    / 0             |\n| 0                         | 0000:01:00.0  | 0           0    / 0          60593/ 65536         |\n+===========================+===============+====================================================+\n| 5     910B3               | OK            | 95.6        43                0    / 0             |\n| 0                         | 0000:02:00.0  | 0           0    / 0          3754 / 65536         |\n+===========================+===============+====================================================+\n| 6     910B3               | OK            | 91.3        45                0    / 0             |\n| 0                         | 0000:41:00.0  | 0           0    / 0          3468 / 65536         |\n+===========================+===============+====================================================+\n| 7     910B3               | OK            | 93.3        45                0    / 0             |\n| 0                         | 0000:42:00.0  | 0           0    / 0          60585/ 65536         |\n+===========================+===============+====================================================+\n+---------------------------+---------------+----------------------------------------------------+\n| NPU     Chip              | Process id    | Process name             | Process memory(MB)      |\n+===========================+===============+====================================================+\n| 0       0                 | 3384231       | python                   | 24838                   |\n+===========================+===============+====================================================+\n| 1       0                 | 177980        | VLLMEngineCor            | 53761                   |\n+===========================+===============+====================================================+\n| No running processes found in NPU 2                                                            |\n+===========================+===============+====================================================+\n| 3       0                 | 3384211       | python                   | 18242                   |\n+===========================+===========",
+      "framework_commit": "8fc18f076ab0066c0e9bf980a43b5c397eb1d413",
+      "framework_repository": "https://github.com/Jittor/jittor",
+      "integration_branch": null,
+      "suite": "smoke",
+      "suites": {
+        "smoke": [
+          "test/test_lean_import.py"
+        ]
+      },
+      "command": [
+        "/beegfs/home/yizhang/projects/jittor-lab/_state/minimax-h3/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml",
+        "/beegfs/home/yizhang/projects/jittor-lab/_state/minimax-h3/eco-evidence/jittor-torchao-smoke.json.junit.xml",
+        "test/test_lean_import.py"
+      ],
+      "exit_code": 1,
+      "nodes": [
+        "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_does_not_initialize_cuda",
+        "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_is_fork_safe",
+        "upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda"
+      ],
+      "failed_nodes": [
+        "upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda"
+      ],
+      "skipped_nodes": [],
+      "upstream_commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+      "upstream_version": "v0.18.0",
+      "versions": {
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "torchao": "0.18.0+cpu"
+      },
+      "recorded_at": "2026-11-18T22:21:50.908475+00:00",
+      "collected": 3,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "errors": 0
+    }
+  }
 }

@@ -6,5 +6,5 @@
 
 | 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 | --- | --- | --- | --- | --- |
-| [单测](testing.md) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [单测](testing.md) | 未验证 | 未验证 | 未验证 | 部分验证 |
 | [LLaMA 量化（quantize_）](https://github.com/pytorch/ao/blob/917da9cd03b4f7c3653987b7cd73d1beeb1b5807/examples/quantize_llama_4.py) | 阻塞 | 阻塞 | 不适用 | 阻塞 |

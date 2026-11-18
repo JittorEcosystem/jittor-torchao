@@ -49,7 +49,7 @@ def main(argv=None):
     snapshot = ROOT / "upstream" / "snapshot"
     selected = list(suites[args.suite])
     for rel in selected:
-        if not (snapshot / rel).is_file():
+        if not (snapshot / rel.split("::", 1)[0]).is_file():
             parser.error("missing snapshot file: " + rel)
     report = args.evidence.with_suffix(args.evidence.suffix + ".junit.xml")
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",

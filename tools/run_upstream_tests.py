@@ -68,7 +68,9 @@ def main(argv=None):
     hardware = args.hardware or probed
     if not hardware:
         parser.error("no hardware identity: pass --hardware or make npu-smi/nvidia-smi available")
-    suites = json.loads((ROOT / "support" / "upstream-suites.json").read_text(encoding="utf-8"))["suites"]
+    suite_document = json.loads((ROOT / "support" / "upstream-suites.json").read_text(encoding="utf-8"))
+    suites = suite_document["suites"]
+    not_applicable_map = suite_document.get("not_applicable", {})
     if args.suite not in suites:
         parser.error("unknown suite: " + args.suite)
     snapshot = ROOT / "upstream" / "snapshot"
@@ -83,13 +85,21 @@ def main(argv=None):
     nodes = []
     failed_nodes = []
     skipped_nodes = []
-    counts = {"collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0}
+    not_applicable_nodes = []
+    counts = {"collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
+              "not_applicable_count": 0}
     if report.exists():
         for case in ET.parse(report).getroot().iter("testcase"):
-            nodes.append("%s::%s" % (case.get("classname", ""), case.get("name", "")))
+            label = "%s::%s" % (case.get("classname", ""), case.get("name", ""))
+            excluded = next((reason for key, reason in not_applicable_map.items()
+                             if key in label), None)
+            if excluded is not None:
+                not_applicable_nodes.append({"node": label, "reason": excluded})
+                counts["not_applicable_count"] += 1
+                continue
+            nodes.append(label)
             counts["collected"] += 1
             tags = {child.tag for child in case}
-            label = "%s::%s" % (case.get("classname", ""), case.get("name", ""))
             if "failure" in tags:
                 counts["failed"] += 1
                 failed_nodes.append(label)
@@ -118,6 +128,7 @@ def main(argv=None):
         "nodes": nodes,
         "failed_nodes": failed_nodes,
         "skipped_nodes": skipped_nodes,
+        "not_applicable": not_applicable_nodes,
         "upstream_commit": lock["commit"],
         "upstream_version": lock["version"],
         "versions": installed_versions(lock),

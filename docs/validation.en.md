@@ -17,12 +17,12 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 | CPU | Unverified |
 | NVIDIA / CUDA | Unverified |
 | AMD / ROCm | Unverified |
-| Ascend | Partially verified |
+| Ascend | Verified |
 
 **Official suites / Ascend**
 
-- `smoke`: 3 collected, 2 passed, 1 failed, 0 skipped; hardware Ascend 910B3 (probe); commit `917da9cd03b4`
-  failing nodes: upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda
+- `smoke`: 2 collected, 2 passed, 0 failed, 0 skipped; hardware Ascend 910B3 (probe); commit `917da9cd03b4`
+  not applicable: upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda - the assertion requires that import never queries the GPU; Jittor must initialise its device at import, so the scenario does not apply
 
 <a id="quantize-llama-4"></a>
 

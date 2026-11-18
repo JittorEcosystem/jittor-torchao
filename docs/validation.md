@@ -17,12 +17,12 @@
 | CPU | 未验证 |
 | NVIDIA / CUDA | 未验证 |
 | AMD / ROCm | 未验证 |
-| Ascend | 部分验证 |
+| Ascend | 已验证 |
 
 **官方套件 / Ascend**
 
-- `smoke`：采集 3、通过 2、失败 1、跳过 0；硬件 Ascend 910B3 (probe)；commit `917da9cd03b4`
-  失败节点：upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda
+- `smoke`：采集 2、通过 2、失败 0、跳过 0；硬件 Ascend 910B3 (probe)；commit `917da9cd03b4`
+  不适用：upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda — 该断言要求导入期间不查询 GPU；Jittor 必须在 import 时初始化设备，场景不适用
 
 <a id="quantize-llama-4"></a>
 

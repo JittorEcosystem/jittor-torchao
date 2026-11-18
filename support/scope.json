@@ -25,15 +25,15 @@
         "cpu": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
-            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
+            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
           }
         },
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
-            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
+            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
           }
         },
         "rocm": {
@@ -46,8 +46,8 @@
         "ascend": {
           "status": "blocked",
           "scope": {
-            "zh": "torchao v0.18.0 在导入时依赖 torch.sparse._triton_ops_meta，并把 C++ 扩展限制为 torch>=2.11；固定的 Jittor 2.0.2 compat 报告 torch 2.0.2，导入即失败",
-            "en": "torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs"
+            "zh": "torchao v0.18.0 导入时还引用 torch.int1 等 2.6+ 亚字节 dtype；补齐 triton-meta/aten/impl 面后仍停在这里，后端没有对应 dtype",
+            "en": "torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype"
           }
         }
       }

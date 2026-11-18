@@ -5,12 +5,10 @@
   "module": "jittor_torchao",
   "version": "2.0.0.dev1",
   "framework_source": {
-    "repository": "https://github.com/uyzhang/jittor",
-    "commit": "c5af1af9581669669cc2dce5965cd7367d486274",
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "46ab3ae961c96ff63f0cc9b0f58155f58bdaafc1",
     "version": "2.0.2",
-    "required_capability": "backend_compute_stream_acquire",
-    "upstream_repository": "https://github.com/Jittor/jittor",
-    "integration_branch": "task/compat-ascend-2.0.2"
+    "required_capability": "backend_compute_stream_acquire"
   },
   "upstream": {
     "package": "torchao",

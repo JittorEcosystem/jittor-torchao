@@ -27,7 +27,7 @@ Upstream example: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao
 
 | Device | Result | Uncovered |
 | --- | --- | --- |
-| CPU | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |
-| NVIDIA / CUDA | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |
+| CPU | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |
+| NVIDIA / CUDA | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |
 | AMD / ROCm | Not applicable | ROCm is out of scope for this repository |
-| Ascend | Blocked | torchao v0.18.0 imports torch.sparse._triton_ops_meta and gates its C++ extensions on torch>=2.11; the pinned Jittor 2.0.2 compat reports torch 2.0.2, so the import fails before any test runs |
+| Ascend | Blocked | torchao v0.18.0 also references the sub-byte torch.int1 family added after torch 2.0; with the triton-meta/aten/impl surfaces present the import still stops there, and the backend has no such dtype |

@@ -31,13 +31,16 @@ LABELS = {
         "unit": "单测",
         "device": "设备",
         "result": "结果",
-        "scope": "未覆盖范围",
+        "scope": "验证范围与限制",
         "unverified": "未验证",
         "bounded_pass": "已验证",
         "partial": "部分验证",
         "blocked": "阻塞",
         "not_applicable": "不适用",
-        "intro": "单测优先；其余按常用核心任务排序。状态只有在绑定当前 pin 的真实执行记录之后才会升级。",
+        "intro": "单测在前，上游示例按任务顺序列出。点击设备状态查看验证范围、运行记录或阻塞原因。",
+        "testing": "验收与复现方法",
+        "selected_nodes": "%d 个选定测试节点",
+        "recorded_run": "1 条运行记录",
         "val_intro": "与支持表由同一份范围和证据生成，每项任务有固定章节。",
         "host": "已记录 host：%d 项通过、%d 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游快照与打包契约，不是设备验收。",
         "all_unverified": "全部配置未验证",
@@ -60,13 +63,16 @@ LABELS = {
         "unit": "Unit tests",
         "device": "Device",
         "result": "Result",
-        "scope": "Uncovered",
+        "scope": "Scope and limitations",
         "unverified": "Unverified",
         "bounded_pass": "Verified",
         "partial": "Partially verified",
         "blocked": "Blocked",
         "not_applicable": "Not applicable",
-        "intro": "Unit tests first, then the common core tasks. A state is upgraded only after a real run bound to the current pin.",
+        "intro": "Unit tests come first, followed by upstream examples. Select a device status to see the scope, run evidence or reason for a blocker.",
+        "testing": "Acceptance and reproduction",
+        "selected_nodes": "%d selected test nodes",
+        "recorded_run": "1 recorded run",
         "val_intro": "Rendered from the same scope and evidence as the support table; every task has a fixed section.",
         "host": "Recorded host: %d passed, %d skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, the upstream snapshot and packaging only; no device acceptance.",
         "all_unverified": "All configurations unverified",
@@ -248,31 +254,39 @@ def device_label(device):
     return {"cpu": "CPU", "cuda": "NVIDIA / CUDA", "rocm": "AMD / ROCm", "ascend": "Ascend"}[device]
 
 
-def unit_cells(results, words):
-    cells = []
-    for device in DEVICES:
-        records = suite_records(results, device)
-        if not records:
-            cells.append(words["unverified"])
-        elif all(suite_ok(record) for record in records):
-            cells.append(words["bounded_pass"])
-        else:
-            cells.append(words["partial"])
-    return cells
-
-
 def support_page(scope, tasks, results, lock, compat, suites, language):
     words = LABELS[language]
+    suffix = "" if language == "zh" else ".en"
+    validation = "validation" + suffix + ".md"
+    testing = "testing" + suffix + ".md"
     lines = ["# " + words["support"], "", "[中文](support.md) · [English](support.en.md)", "",
              words["intro"], "",
+             "[%s](%s) · [%s](%s)" % (words["validation"], validation, words["testing"], testing), "",
              "| " + words["tasks"] + " | " + " | ".join(COLUMNS) + " |",
              "| --- | --- | --- | --- | --- |"]
-    lines.append("| [" + words["unit"] + "](testing.md) | " + " | ".join(unit_cells(results, words)) + " |")
+
+    cells = []
+    for device in DEVICES:
+        state = words[suite_status(results, device)]
+        cell = "[%s](%s#unit-tests)" % (state, validation)
+        nodes = {node for record in suite_records(results, device) for node in record.get("nodes", [])}
+        if nodes:
+            cell += "<br>" + words["selected_nodes"] % len(nodes)
+        cells.append(cell)
+    lines.append("| [%s](%s) | %s |" % (words["unit"], testing, " | ".join(cells)))
+
     by_example = {case.get("example"): case for case in scope["cases"]}
     for path in tasks:
         case = by_example[path]
         title = tasks[path][language]
-        cells = [words[case["backends"][device]["status"]] for device in DEVICES]
+        cells = []
+        for device in DEVICES:
+            claim = case["backends"][device]
+            cell = "[%s](%s#%s)" % (words[claim["status"]], validation, case["id"])
+            run_id = claim.get("run_id")
+            if run_id in results.get("official_runs", {}) or run_id in results.get("example_runs", {}):
+                cell += "<br>" + words["recorded_run"]
+            cells.append(cell)
         lines.append("| [%s](%s) | %s |" % (title, link(lock, path), " | ".join(cells)))
     return "\n".join(lines) + "\n"
 
@@ -280,8 +294,12 @@ def support_page(scope, tasks, results, lock, compat, suites, language):
 def validation_page(scope, tasks, results, lock, compat, suites, language):
     words = LABELS[language]
     host = results.get("host", {})
+    suffix = "" if language == "zh" else ".en"
+    support = "support" + suffix + ".md"
+    testing = "testing" + suffix + ".md"
     lines = ["# " + words["validation"], "", "[中文](validation.md) · [English](validation.en.md)", "",
-             words["val_intro"], "", "[支持范围](support.md) · [测试说明](testing.md)", "",
+             words["val_intro"], "",
+             "[%s](%s) · [%s](%s)" % (words["support"], support, words["testing"], testing), "",
              '<a id="unit-tests"></a>', "", "## " + words["unit"], "",
              words["host"] % (host.get("passed", 0), host.get("skipped", 0)), "",
              "| " + words["device"] + " | " + words["result"] + " |", "| --- | --- |"]
@@ -322,6 +340,7 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
         lines += ["",
                   "| " + words["device"] + " | " + words["result"] + " | " + words["scope"] + " |",
                   "| --- | --- | --- |"]
+        evidence_ids = []
         for device in DEVICES:
             claim = case["backends"][device]
             state = words[claim["status"]]
@@ -332,8 +351,9 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
                                        else words["no_config"])
             lines.append("| %s | %s | %s |" % (device_label(device), state, uncovered))
             if claim.get("run_id"):
-                lines.append("")
-                lines.append(words["evidence"] % claim["run_id"])
+                evidence_ids.append(claim["run_id"])
+        for run_id in evidence_ids:
+            lines += ["", words["evidence"] % run_id]
     return "\n".join(lines) + "\n"
 
 

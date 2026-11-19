@@ -4,7 +4,7 @@
 
 与支持表由同一份范围和证据生成，每项任务有固定章节。
 
-[支持范围](support.md) · [测试说明](testing.md)
+[功能与芯片支持](support.md) · [验收与复现方法](testing.md)
 
 <a id="unit-tests"></a>
 
@@ -29,7 +29,7 @@
 
 上游示例: [`examples/quantize_llama_4.py`](https://github.com/pytorch/ao/blob/917da9cd03b4f7c3653987b7cd73d1beeb1b5807/examples/quantize_llama_4.py)
 
-| 设备 | 结果 | 未覆盖范围 |
+| 设备 | 结果 | 验证范围与限制 |
 | --- | --- | --- |
 | CPU | 阻塞 | 官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel |
 | NVIDIA / CUDA | 阻塞 | RTX 4090 实测：在 Jittor/jittor#18190 的兼容改动下 `import torchao` 已能完成（未合并前仍报 torch.sparse.SparseSemiStructuredTensor 等缺失）；官方 quantize_llama_4.py 示例还需要 mslk 与 gated 的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重，本环境不具备。 |

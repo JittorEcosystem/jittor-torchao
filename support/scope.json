@@ -46,8 +46,8 @@
         "ascend": {
           "status": "blocked",
           "scope": {
-            "zh": "官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel",
-            "en": "The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels"
+            "zh": "Ascend 910B3 实测：`import torchao`（0.18.0 源码 pin）在本 shim 下可完成，官方 smoke 套件 3/3 通过；quantize_llama_4.py 还需要 mslk 与 gated 的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重，本机不具备。",
+            "en": "Measured on Ascend 910B3: `import torchao` (0.18.0 source pin) completes under the shim and the official smoke suite passes 3/3; quantize_llama_4.py additionally needs mslk and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights, which this host does not have."
           }
         }
       }

@@ -8,7 +8,7 @@ MODULE = "jittor_torchao"
 VERSION = "2.0.0.dev1"
 
 FRAMEWORK_REPOSITORY = "https://github.com/Jittor/jittor"
-FRAMEWORK_COMMIT = "e172580fd985390d48e83df4458d2a8436240213"
+FRAMEWORK_COMMIT = "f0e8625527aa39b62280ba936ada1c791ac2158d"
 FRAMEWORK_VERSION = "2.0.2"
 REQUIRED_FRAMEWORK_CAPABILITY = "backend_compute_stream_acquire"
 

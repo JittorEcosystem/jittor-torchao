@@ -157,7 +157,9 @@ def check(scope, tasks, results, lock, compat, suites):
             if claim["status"] in ("bounded_pass", "partial", "blocked") and not claim.get("scope"):
                 raise ValueError("case " + case["id"] + "/" + device + " needs a recorded scope")
             if claim["status"] == "bounded_pass":
-                record = results.get("official_runs", {}).get(claim.get("run_id"))
+                run_id = claim.get("run_id")
+                record = (results.get("official_runs", {}).get(run_id)
+                          or results.get("example_runs", {}).get(run_id))
                 if not record or record.get("exit_code") != 0:
                     raise ValueError("bounded_pass needs a successful evidence record: " + case["id"] + "/" + device)
     if set(tasks) != {case.get("example") for case in by_id.values()}:
@@ -206,6 +208,33 @@ def record_case(path, case_id, device, hardware, scope, results, lock):
         raise ValueError("cannot upgrade a claim with status " + case["backends"][device]["status"])
     case["backends"][device] = {"status": "bounded_pass", "run_id": run_id, "hardware": measured,
                                 "scope": "official suite " + ",".join(sorted(data.get("suites", {})) or [data.get("suite", "")])}
+    return True
+
+
+def record_example(path, case_id, device, hardware, scope, results, lock, compat):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("kind") != "example" or data.get("device") != device:
+        raise ValueError("example evidence device differs from the claim")
+    if data.get("exit_code") != 0:
+        raise ValueError("example evidence did not complete successfully")
+    if data.get("upstream_commit") and data["upstream_commit"] != lock["commit"]:
+        raise ValueError("example evidence used a different upstream commit")
+    if data.get("framework_commit") != compat["framework_source"]["commit"]:
+        raise ValueError("example evidence used a different framework commit")
+    measured = data.get("hardware") or ""
+    if hardware and hardware != measured:
+        raise ValueError("--hardware must equal the measured identity")
+    if not measured:
+        raise ValueError("example evidence records no hardware identity")
+    case = next(c for c in scope["cases"] if c["id"] == case_id)
+    if data.get("upstream_path") and data["upstream_path"] != case.get("example"):
+        raise ValueError("example evidence belongs to another upstream path")
+    run_id = "example:" + case_id + ":" + device
+    results.setdefault("example_runs", {})[run_id] = data
+    if case["backends"][device]["status"] not in ("unverified", "partial"):
+        raise ValueError("cannot upgrade a claim with status " + case["backends"][device]["status"])
+    case["backends"][device] = {"status": "bounded_pass", "run_id": run_id, "hardware": measured,
+                                "scope": data.get("scope") or "official example executed"}
     return True
 
 
@@ -313,6 +342,7 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--record-suite", type=pathlib.Path, help="import one completed suite run")
     parser.add_argument("--record", type=pathlib.Path, help="import one completed run for a case")
+    parser.add_argument("--record-example", type=pathlib.Path, help="import one completed official example run")
     parser.add_argument("--case")
     parser.add_argument("--device", choices=DEVICES)
     parser.add_argument("--hardware")
@@ -327,6 +357,11 @@ def main(argv=None):
         if not (args.case and args.device):
             parser.error("--record needs --case and --device")
         changed = record_case(args.record, args.case, args.device, args.hardware, scope, results, lock) or changed
+    if args.record_example:
+        if not (args.case and args.device):
+            parser.error("--record-example needs --case and --device")
+        changed = record_example(args.record_example, args.case, args.device, args.hardware,
+                                 scope, results, lock, compat) or changed
     if changed:
         (ROOT / "support" / "scope.json").write_text(
             json.dumps(scope, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -32,8 +32,8 @@
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "RTX 4090 实测：在 Jittor/jittor#18190 的兼容改动下 `import torchao` 已能完成（未合并前仍报 torch.sparse.SparseSemiStructuredTensor 等缺失）；官方 quantize_llama_4.py 示例还需要 mslk 与 gated 的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重，本环境不具备。",
-            "en": "Measured on an RTX 4090: with the compat changes in Jittor/jittor#18190, `import torchao` completes (without them it still fails on torch.sparse.SparseSemiStructuredTensor and friends). The official quantize_llama_4.py example additionally needs mslk and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights, which this environment does not have."
+            "zh": "固定版本的 Jittor 兼容前端在 RTX 4090 环境中成功导入 torchao 0.18.0。上游量化示例还需要 mslk 1.0 以上版本和受限访问的 Llama-4-Scout 权重。本环境未安装 mslk，也未缓存此模型。官方 CUDA 13 索引提供 mslk，发布的模型权重共 50 个分片，约 217 GB。当前网络路径未能核验登录后的权重访问。",
+            "en": "TorchAO 0.18.0 imported with the pinned Jittor compatibility frontend active in the RTX 4090 environment. The quantization example also needs mslk 1.0 or later and the gated Llama-4-Scout checkpoint. The environment lacks mslk and a cached checkpoint. The official CUDA 13 index provides mslk, and the released model has 50 weight shards totaling about 217 GB. Authenticated checkpoint access could not be checked over the available network routes."
           }
         },
         "rocm": {

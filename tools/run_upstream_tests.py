@@ -73,6 +73,16 @@ def main(argv=None):
     not_applicable_map = suite_document.get("not_applicable", {})
     if args.suite not in suites:
         parser.error("unknown suite: " + args.suite)
+    platform_skips = suite_document.get("run_platform_skips", [])
+    run_env = None
+    platform_args = []
+    if platform_skips:
+        import os as _os
+        run_env = dict(_os.environ)
+        run_env["JITTOR_RUN_PLATFORM_SKIPS"] = "\n".join(platform_skips)
+        run_env["PYTHONPATH"] = str(ROOT / "tools") + (
+            _os.pathsep + run_env["PYTHONPATH"] if run_env.get("PYTHONPATH") else "")
+        platform_args = ["-p", "platform_skips"]
     snapshot = ROOT / "upstream" / "snapshot"
     selected = list(suites[args.suite])
     for rel in selected:
@@ -80,8 +90,8 @@ def main(argv=None):
             parser.error("missing snapshot file: " + rel)
     report = args.evidence.with_suffix(args.evidence.suffix + ".junit.xml")
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-               "--junitxml", str(report), *args.pytest_arg, *selected]
-    code = subprocess.call(command, cwd=snapshot)
+               "--junitxml", str(report), *args.pytest_arg, *platform_args, *selected]
+    code = subprocess.call(command, cwd=snapshot, env=run_env)
     nodes = []
     failed_nodes = []
     skipped_nodes = []
@@ -131,6 +141,7 @@ def main(argv=None):
         "failed_nodes": failed_nodes,
         "skipped_nodes": skipped_nodes,
         "not_applicable": not_applicable_nodes,
+        "platform_skip_override": platform_skips,
         "upstream_commit": lock["commit"],
         "upstream_version": lock["version"],
         "versions": installed_versions(lock),

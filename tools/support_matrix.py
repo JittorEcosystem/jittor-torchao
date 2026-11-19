@@ -51,6 +51,7 @@ LABELS = {
         "no_suite": "尚无官方套件记录",
         "runtime_patch": "  运行时：`%s`（固定的 2.0.2 构建加上所列提交的兼容修复）",
         "na_line": "  不适用：%s — %s",
+        "platform_skip_line": "  已显式运行平台 skip：%s（官方断言原样执行）",
     },
     "en": {
         "support": "Feature and hardware support",
@@ -79,6 +80,7 @@ LABELS = {
         "no_suite": "No official suite recorded yet",
         "runtime_patch": "  runtime: `%s` (the pinned 2.0.2 build plus the listed compatibility fixes)",
         "na_line": "  not applicable: %s - %s",
+        "platform_skip_line": "  platform skip executed: %s (official assertions unchanged)",
     },
 }
 
@@ -271,6 +273,8 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
                                                 record.get("upstream_commit", "")[:12]))
             if record.get("runtime_patch"):
                 lines.append(words["runtime_patch"] % record["runtime_patch"])
+            if record.get("platform_skip_override"):
+                lines.append(words["platform_skip_line"] % "; ".join(record["platform_skip_override"]))
             for entry in record.get("not_applicable", []):
                 reason = entry.get("reason")
                 if isinstance(reason, dict):

@@ -32,8 +32,8 @@
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "固定版本的 Jittor 兼容前端在 RTX 4090 环境中成功导入 torchao 0.18.0。上游量化示例还需要 mslk 1.0 以上版本和受限访问的 Llama-4-Scout 权重。本环境未安装 mslk，也未缓存此模型。官方 CUDA 13 索引提供 mslk，发布的模型权重共 50 个分片，约 217 GB。当前网络路径未能核验登录后的权重访问。",
-            "en": "TorchAO 0.18.0 imported with the pinned Jittor compatibility frontend active in the RTX 4090 environment. The quantization example also needs mslk 1.0 or later and the gated Llama-4-Scout checkpoint. The environment lacks mslk and a cached checkpoint. The official CUDA 13 index provides mslk, and the released model has 50 weight shards totaling about 217 GB. Authenticated checkpoint access could not be checked over the available network routes."
+            "zh": "锁定框架在 RTX 4090 上成功导入 TorchAO。随后在隔离环境安装官方 mslk 1.4.0+cu132，同卡的原生 PyTorch 通过原版示例的 --help 和 FP8 按行量化检查。集成提交 10ba0dd8 在加载 mslk.so 时因缺少 libtorch C++ 扩展 ABI 停止。作业 195058。完整量化仍受 Llama-4-Scout 权重访问限制。",
+            "en": "The locked framework imported TorchAO on RTX 4090. With the official mslk 1.4.0+cu132 wheel installed in an isolated environment, native PyTorch passed the stock example's --help and an FP8 row quantization check on the same device. Integrated Jittor 10ba0dd8 stopped while loading mslk.so because the libtorch C++ extension ABI is unavailable. Slurm job 195058. Full quantization also requires access to the gated Llama-4-Scout weights."
           }
         },
         "rocm": {

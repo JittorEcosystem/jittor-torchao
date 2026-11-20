@@ -27,27 +27,30 @@ LABELS = {
     "zh": {
         "support": "功能与芯片支持",
         "validation": "验证记录",
-        "tasks": "任务",
-        "unit": "单测",
+        "tasks": "项目",
+        "unit": "上游单测",
         "device": "设备",
         "result": "结果",
         "scope": "验证范围与限制",
         "unverified": "未验证",
-        "bounded_pass": "已验证",
+        "bounded_pass": "通过",
         "partial": "部分验证",
         "blocked": "阻塞",
         "not_applicable": "不适用",
-        "intro": "单测在前，上游示例按任务顺序列出。点击设备状态查看验证范围、运行记录或阻塞原因。",
+        "intro": "先列出上游单测，再列出官方任务。有通过记录的任务排在前面，其次是部分验证的任务。任务名链接到固定提交的上游示例，设备状态链接到验证记录。",
+        "baseline": "当前集成固定使用 [%s %s](%s/tree/%s) 和 [Jittor %s](%s/tree/%s)。",
+        "legend": "通过指记录中的选定范围已通过。部分验证表示只覆盖了部分范围。阻塞表示当前条件下无法完成验收。未验证表示尚无验收结论。不适用表示该项不在此设备的验收范围内。",
         "testing": "验收与复现方法",
         "selected_nodes": "%d 个选定测试节点",
-        "recorded_run": "1 条运行记录",
-        "val_intro": "与支持表由同一份范围和证据生成，每项任务有固定章节。",
+        "example_run": "官方示例记录",
+        "official_run": "选定测试记录",
+        "val_intro": "章节顺序与支持表一致。每节列出设备状态、验证范围、运行证据和阻塞原因。",
         "host": "已记录 host：%d 项通过、%d 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游快照与打包契约，不是设备验收。",
         "all_unverified": "全部配置未验证",
         "no_config": "尚未登记配置",
         "example": "上游示例",
         "entry": "入口",
-        "evidence": "证据：`support/results.json` 的 `%s`（`python tools/run_upstream_tests.py` 生成）。",
+        "evidence": "运行记录见 [support/results.json](../support/results.json) 中的 `%s`（`python tools/run_upstream_tests.py` 生成）。",
         "suites": "官方套件",
         "suite_line": "- `%s`：采集 %d、通过 %d、失败 %d、跳过 %d；硬件 %s；commit `%s`",
         "suite_fail": "  失败节点：%s",
@@ -59,27 +62,30 @@ LABELS = {
     "en": {
         "support": "Feature and hardware support",
         "validation": "Validation",
-        "tasks": "Task",
-        "unit": "Unit tests",
+        "tasks": "Item",
+        "unit": "Upstream unit tests",
         "device": "Device",
         "result": "Result",
         "scope": "Scope and limitations",
         "unverified": "Unverified",
-        "bounded_pass": "Verified",
+        "bounded_pass": "Passed",
         "partial": "Partially verified",
         "blocked": "Blocked",
         "not_applicable": "Not applicable",
-        "intro": "Unit tests come first, followed by upstream examples. Select a device status to see the scope, run evidence or reason for a blocker.",
+        "intro": "Upstream unit tests come first, followed by official tasks. Tasks with a passing record appear first, followed by partially verified tasks. Task names link to examples at the pinned upstream commit. Device statuses link to validation details.",
+        "baseline": "This integration pins [%s %s](%s/tree/%s) and [Jittor %s](%s/tree/%s).",
+        "legend": "Passed applies to the recorded scope. Partially verified indicates incomplete coverage. Blocked means validation could not finish under the current conditions. Unverified means no validation conclusion is recorded. Not applicable means the item is outside the validation scope for that device.",
         "testing": "Acceptance and reproduction",
         "selected_nodes": "%d selected test nodes",
-        "recorded_run": "1 recorded run",
-        "val_intro": "Rendered from the same scope and evidence as the support table; every task has a fixed section.",
+        "example_run": "Official example run",
+        "official_run": "Selected test run",
+        "val_intro": "Sections follow the order in the support table. Each section records device status, validation scope, run evidence and blockers.",
         "host": "Recorded host: %d passed, %d skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, the upstream snapshot and packaging only; no device acceptance.",
         "all_unverified": "All configurations unverified",
         "no_config": "No configuration registered",
         "example": "Upstream example",
         "entry": "Entry",
-        "evidence": "Evidence: `%s` in `support/results.json` (written by `python tools/run_upstream_tests.py`).",
+        "evidence": "See `%s` in [support/results.json](../support/results.json) (written by `python tools/run_upstream_tests.py`).",
         "suites": "Official suites",
         "suite_line": "- `%s`: %d collected, %d passed, %d failed, %d skipped; hardware %s; commit `%s`",
         "suite_fail": "  failing nodes: %s",
@@ -254,13 +260,32 @@ def device_label(device):
     return {"cpu": "CPU", "cuda": "NVIDIA / CUDA", "rocm": "AMD / ROCm", "ascend": "Ascend"}[device]
 
 
+def ordered_cases(scope, tasks):
+    by_example = {case["example"]: case for case in scope["cases"]}
+
+    def priority(path):
+        statuses = {claim["status"] for claim in by_example[path]["backends"].values()}
+        if "bounded_pass" in statuses:
+            return 0
+        if "partial" in statuses:
+            return 1
+        return 2
+
+    return [by_example[path] for path in sorted(tasks, key=priority)]
+
+
 def support_page(scope, tasks, results, lock, compat, suites, language):
     words = LABELS[language]
     suffix = "" if language == "zh" else ".en"
     validation = "validation" + suffix + ".md"
     testing = "testing" + suffix + ".md"
+    upstream = compat["upstream"]
+    framework = compat["framework_source"]
+    baseline = words["baseline"] % (upstream["package"], upstream["version"], upstream["repository"],
+                                     upstream["commit"], framework["version"], framework["repository"],
+                                     framework["commit"])
     lines = ["# " + words["support"], "", "[中文](support.md) · [English](support.en.md)", "",
-             words["intro"], "",
+             words["intro"], "", baseline, "",
              "[%s](%s) · [%s](%s)" % (words["validation"], validation, words["testing"], testing), "",
              "| " + words["tasks"] + " | " + " | ".join(COLUMNS) + " |",
              "| --- | --- | --- | --- | --- |"]
@@ -275,19 +300,21 @@ def support_page(scope, tasks, results, lock, compat, suites, language):
         cells.append(cell)
     lines.append("| [%s](%s) | %s |" % (words["unit"], testing, " | ".join(cells)))
 
-    by_example = {case.get("example"): case for case in scope["cases"]}
-    for path in tasks:
-        case = by_example[path]
+    for case in ordered_cases(scope, tasks):
+        path = case["example"]
         title = tasks[path][language]
         cells = []
         for device in DEVICES:
             claim = case["backends"][device]
             cell = "[%s](%s#%s)" % (words[claim["status"]], validation, case["id"])
             run_id = claim.get("run_id")
-            if run_id in results.get("official_runs", {}) or run_id in results.get("example_runs", {}):
-                cell += "<br>" + words["recorded_run"]
+            if run_id in results.get("example_runs", {}):
+                cell += "<br>" + words["example_run"]
+            elif run_id in results.get("official_runs", {}):
+                cell += "<br>" + words["official_run"]
             cells.append(cell)
         lines.append("| [%s](%s) | %s |" % (title, link(lock, path), " | ".join(cells)))
+    lines += ["", words["legend"]]
     return "\n".join(lines) + "\n"
 
 
@@ -329,9 +356,8 @@ def validation_page(scope, tasks, results, lock, compat, suites, language):
                 lines.append(words["na_line"] % (entry.get("node"), reason))
             if record.get("failed") or record.get("errors"):
                 lines.append(words["suite_fail"] % (", ".join(record.get("failed_nodes", [])[:5]) or "-"))
-    by_example = {case.get("example"): case for case in scope["cases"]}
-    for path in tasks:
-        case = by_example[path]
+    for case in ordered_cases(scope, tasks):
+        path = case["example"]
         title = tasks[path][language]
         lines += ["", '<a id="%s"></a>' % case["id"], "", "## " + title, "",
                   "%s: [`%s`](%s)" % (words["example"], path, link(lock, path))]

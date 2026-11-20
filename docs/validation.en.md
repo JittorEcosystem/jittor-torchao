@@ -2,13 +2,13 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-Rendered from the same scope and evidence as the support table; every task has a fixed section.
+Sections follow the order in the support table. Each section records device status, validation scope, run evidence and blockers.
 
 [Feature and hardware support](support.en.md) · [Acceptance and reproduction](testing.en.md)
 
 <a id="unit-tests"></a>
 
-## Unit tests
+## Upstream unit tests
 
 Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, the task/scope model, the upstream snapshot and packaging only; no device acceptance.
 
@@ -17,7 +17,7 @@ Recorded host: 10 passed, 0 skipped (`python tools/run_host_tests.py`). Pins, th
 | CPU | Unverified |
 | NVIDIA / CUDA | Unverified |
 | AMD / ROCm | Unverified |
-| Ascend | Verified |
+| Ascend | Passed |
 
 **Official suites / Ascend**
 

@@ -2,13 +2,13 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-与支持表由同一份范围和证据生成，每项任务有固定章节。
+章节顺序与支持表一致。每节列出设备状态、验证范围、运行证据和阻塞原因。
 
 [功能与芯片支持](support.md) · [验收与复现方法](testing.md)
 
 <a id="unit-tests"></a>
 
-## 单测
+## 上游单测
 
 已记录 host：10 项通过、0 项跳过（`python tools/run_host_tests.py`）。仅 pin、任务/范围模型、上游快照与打包契约，不是设备验收。
 
@@ -17,7 +17,7 @@
 | CPU | 未验证 |
 | NVIDIA / CUDA | 未验证 |
 | AMD / ROCm | 未验证 |
-| Ascend | 已验证 |
+| Ascend | 通过 |
 
 **官方套件 / Ascend**
 

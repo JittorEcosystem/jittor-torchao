@@ -22,9 +22,11 @@ def _contents(path):
             names = archive.namelist()
             metadata_path, = (name for name in names if name.endswith(".dist-info/METADATA"))
             metadata = message_from_bytes(archive.read(metadata_path))
-            return names, metadata.get_all("Requires-Dist", [])
+            lock_path = f"{NAME}/compatibility.json"
+            lock = archive.read(lock_path) if lock_path in names else None
+            return names, metadata.get_all("Requires-Dist", []), lock
     with tarfile.open(path) as archive:
-        return archive.getnames(), None
+        return archive.getnames(), None, None
 
 
 def main(argv):
@@ -33,15 +35,19 @@ def main(argv):
     if not artifacts:
         print("no artifacts under %s" % directory, file=sys.stderr)
         return 1
-    source = json.loads((ROOT / "compatibility.json").read_text(encoding="utf-8"))["framework_source"]
+    lock_bytes = (ROOT / "compatibility.json").read_bytes()
+    source = json.loads(lock_bytes)["framework_source"]
     repository = source.get("upstream_repository", source["repository"])
     repository = repository.removeprefix("https://github.com/").rstrip("/")
     archive_url = f"https://codeload.github.com/{repository}/tar.gz/{source['commit']}"
     expected = [f"jittor @ {archive_url}", f"jittor-compat @ {archive_url}#subdirectory=compat"]
     failed = False
     for artifact in artifacts:
-        names, requirements = _contents(artifact)
+        names, requirements, packaged_lock = _contents(artifact)
         if requirements is not None:
+            if packaged_lock != lock_bytes:
+                print(f"{artifact.name}: missing or mismatched packaged compatibility.json", file=sys.stderr)
+                failed = True
             framework = sorted(
                 requirement for requirement in requirements
                 if re.match(r"^jittor(?:[-_]compat)?(?:[\s@\[=<>!~;]|$)", requirement, re.IGNORECASE)

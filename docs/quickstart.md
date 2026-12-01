@@ -8,4 +8,4 @@
 
 原因：量化（int8/int4、affine quant）在 Ascend 上还是空白；torchao 是 PyTorch 侧的参考实现。
 
-本 checkout 尚未做过设备验证，命令以上游文档为准。
+设备侧已记录结论与限制见[功能与芯片支持](support.md)和[验证记录](validation.md)，命令以上游文档为准。

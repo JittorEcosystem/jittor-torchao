@@ -19,11 +19,26 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-def measured_hardware():
-    """Read the accelerator identity from the vendor tool, not from a typed label."""
+def measured_hardware(device=None):
+    """Read the hardware identity from the platform tool, not from a typed label."""
     import re
-    for command in (["npu-smi", "info"],
-                    ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]):
+    if device == "cpu":
+        try:
+            out = subprocess.run(["lscpu"], capture_output=True, text=True, timeout=30).stdout
+            match = re.search(r"Model name:\s*(.+)", out)
+            if match:
+                return match.group(1).strip(), out[:4000]
+        except Exception:
+            pass
+        return "", ""
+    if device == "ascend":
+        commands = (["npu-smi", "info"],)
+    elif device == "cuda":
+        commands = (["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],)
+    else:
+        commands = (["npu-smi", "info"],
+                    ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"])
+    for command in commands:
         try:
             out = subprocess.run(command, capture_output=True, text=True, timeout=30).stdout
         except Exception:
@@ -62,7 +77,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     lock = json.loads((ROOT / "upstream" / "lock.json").read_text(encoding="utf-8"))
     framework = json.loads((ROOT / "compatibility.json").read_text(encoding="utf-8"))["framework_source"]
-    probed, probe_output = measured_hardware()
+    probed, probe_output = measured_hardware(args.device)
     if args.hardware and probed and args.hardware != probed:
         parser.error("--hardware %r differs from the measured %r" % (args.hardware, probed))
     hardware = args.hardware or probed
@@ -123,6 +138,8 @@ def main(argv=None):
                 skipped_nodes.append(label)
             else:
                 counts["passed"] += 1
+    recorded_command = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                        "--junitxml", report.name, *args.pytest_arg, *platform_args, *selected]
     evidence = {
         "schema_version": 1,
         "backend": "jittor",
@@ -135,7 +152,7 @@ def main(argv=None):
         "integration_branch": framework.get("integration_branch"),
         "suite": args.suite,
         "suites": {args.suite: suites[args.suite]},
-        "command": command,
+        "command": recorded_command,
         "exit_code": code,
         "nodes": nodes,
         "failed_nodes": failed_nodes,

@@ -1,5 +1,6 @@
 """What this integration is pinned against."""
 
+from importlib.resources import files
 import json
 import pathlib
 
@@ -19,7 +20,9 @@ UPSTREAM_COMMIT = "917da9cd03b4f7c3653987b7cd73d1beeb1b5807"
 
 
 def compatibility():
-    path = pathlib.Path(__file__).resolve().parents[1] / "compatibility.json"
+    path = files(__package__).joinpath("compatibility.json")
+    if not path.is_file():
+        path = pathlib.Path(__file__).resolve().parents[1] / "compatibility.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 

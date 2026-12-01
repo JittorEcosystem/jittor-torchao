@@ -25,15 +25,15 @@
         "cpu": {
           "status": "blocked",
           "scope": {
-            "zh": "官方 lean-import 套件已在 Ascend 上 3/3 通过；量化示例仍需要 Triton/C++ kernel",
-            "en": "The official lean-import suite passes 3/3 on Ascend; the quantisation examples still need Triton/C++ kernels"
+            "zh": "AMD EPYC 7543 实测（固定提交 f0e862552）：官方 smoke（1/1 CPU 适用节点，2 个 CUDA 限定节点不适用）与 models（3/3）套件通过，examples/minimal.py 仿射量化原语在 CPU 上通过；官方 examples/quantize_llama_4.py 仍依赖 CUDA 版 mslk（torch.ops.load_library 不可用）、jittor-compat 尚未覆盖的 quantize_ 张量包装子类接口及受限的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重。",
+            "en": "Measured on AMD EPYC 7543 (pinned f0e862552): the official smoke (1/1 CPU-applicable node; 2 CUDA-guarded nodes not applicable) and models (3/3) suites pass, and examples/minimal.py affine quantization primitives pass on CPU. The official examples/quantize_llama_4.py still requires CUDA mslk (torch.ops.load_library unavailable), missing jittor-compat tensor-subclass hooks for quantize_, and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct weights."
           }
         },
         "cuda": {
           "status": "blocked",
           "scope": {
-            "zh": "锁定框架在 RTX 4090 上成功导入 TorchAO。随后在隔离环境安装官方 mslk 1.4.0+cu132，同卡的原生 PyTorch 通过原版示例的 --help 和 FP8 按行量化检查。集成提交 10ba0dd8 在加载 mslk.so 时因缺少 libtorch C++ 扩展 ABI 停止。作业 195058。完整量化仍受 Llama-4-Scout 权重访问限制。",
-            "en": "The locked framework imported TorchAO on RTX 4090. With the official mslk 1.4.0+cu132 wheel installed in an isolated environment, native PyTorch passed the stock example's --help and an FP8 row quantization check on the same device. Integrated Jittor 10ba0dd8 stopped while loading mslk.so because the libtorch C++ extension ABI is unavailable. Slurm job 195058. Full quantization also requires access to the gated Llama-4-Scout weights."
+            "zh": "NVIDIA GeForce RTX 4090 实测（固定提交 f0e862552，真 Jittor 运行时 issubclass(torch.Tensor, jt.Var)=True、无原生 torch._C）：`import torchao`、官方 smoke（3/3）与 models（6/6，含 CPU/CUDA 前向）套件以及 examples/minimal.py 仿射量化原语在 cuda:0 全部通过（上游 test_quant_primitives.py 快速子集 11/23 通过，其余因缺 torch.ops.quantized_decomposed 等失败）。官方 examples/quantize_llama_4.py 在未装 mslk 时执行 --help 于 `import mslk` 报 ModuleNotFoundError（退出码 1）；在隔离 overlay 安装官方 mslk 1.4.0+cu132（SHA-256 499d1dbe8dfa）后，固定 Jittor f0e862552 在 mslk 调用 torch.ops.load_library 加载 mslk.so 时明确报 ImportError（jittor-compat 不支持加载编译态 Torch C++ 扩展）。此外 quantize_() 工作流（如 Int8WeightOnlyConfig）在固定 compat 中缺少 torch.nn.modules.linear.NonDynamicallyQuantizableLinear 与 torch.Tensor._make_wrapper_subclass，且本环境无受限的 meta-llama/Llama-4-Scout-17B-16E-Instruct 权重（匿名镜像请求返回 HTTP 401，直连 Hugging Face 握手重置）。",
+            "en": "Measured on NVIDIA GeForce RTX 4090 (pinned f0e862552, genuine Jittor runtime issubclass(torch.Tensor, jt.Var)=True, no native torch._C): `import torchao`, the official smoke (3/3) and models (6/6, CPU+CUDA forward) suites, and examples/minimal.py affine quantization primitives on cuda:0 all pass (11/23 fast test_quant_primitives.py subset pass; remaining failures lack torch.ops.quantized_decomposed and friends). Without mslk, `examples/quantize_llama_4.py --help` exits 1 with ModuleNotFoundError at `import mslk`. With the official mslk 1.4.0+cu132 wheel (SHA-256 499d1dbe8dfa) in an isolated overlay, pinned Jittor f0e862552 stops when mslk calls torch.ops.load_library for mslk.so with ImportError (compiled Torch extensions are unsupported by jittor-compat). Additionally, quantize_() workflows (e.g. Int8WeightOnlyConfig) hit missing torch.nn.modules.linear.NonDynamicallyQuantizableLinear and torch.Tensor._make_wrapper_subclass in pinned jittor-compat, and the gated meta-llama/Llama-4-Scout-17B-16E-Instruct checkpoint is absent locally (unauthenticated mirror returns HTTP 401; direct Hugging Face TLS reset)."
           }
         },
         "rocm": {

@@ -4,7 +4,20 @@
   "suites": {
     "smoke": [
       "test/test_lean_import.py"
+    ],
+    "models": [
+      "test/test_model_architecture.py"
     ]
   },
-  "selection_note": "Bounded smoke selection of official nodes; see suites for the exact list."
+  "not_applicable": {
+    "test_torchao_import_does_not_initialize_cuda": {
+      "zh": "官方测试以 @unittest.skipIf(not torch.cuda.is_available()) 限定仅在 CUDA 设备运行，无 GPU 的 CPU 环境不适用",
+      "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
+    },
+    "test_torchao_import_is_fork_safe": {
+      "zh": "官方测试以 @unittest.skipIf(not torch.cuda.is_available()) 限定仅在 CUDA 设备运行，无 GPU 的 CPU 环境不适用",
+      "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
+    }
+  },
+  "selection_note": "Bounded selection of official snapshot nodes (smoke lean-import and model-architecture suites); see suites for the exact list."
 }

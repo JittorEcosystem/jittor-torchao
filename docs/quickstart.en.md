@@ -10,5 +10,4 @@
 
 Why this repository exists: Quantisation (int8/int4, affine quant) is still a blank on Ascend; torchao is the reference implementation on the PyTorch side.
 
-This checkout has not been validated on a device; commands follow the upstream
-documentation.
+See the [support](support.en.md) and [validation](validation.en.md) pages for recorded device status and blockers; commands follow the upstream documentation.

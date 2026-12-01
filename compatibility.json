@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-11-18",
+  "recorded_date": "2026-12-01",
   "package": "jittor-torchao",
   "module": "jittor_torchao",
   "version": "2.0.0.dev1",
@@ -19,8 +19,9 @@
   "entry_point": "jittor_torchao",
   "validation": {
     "host": "pins, task/scope model, upstream example inventory and packaging",
-    "ascend": "unverified in this checkout: needs the pinned upstream checkout on a device",
-    "cuda": "unverified in this checkout",
+    "cpu": "official smoke (1/1 CPU-applicable; 2 CUDA-guarded N/A) and models (3/3) suites pass on AMD EPYC 7543; examples/quantize_llama_4.py blocked",
+    "cuda": "official smoke (3/3) and models (6/6) suites pass on NVIDIA GeForce RTX 4090; examples/quantize_llama_4.py blocked (mslk torch.ops.load_library unsupported, compat gaps, gated weights)",
+    "ascend": "official smoke (3/3) suite passes on Ascend 910B3; examples/quantize_llama_4.py blocked (mslk, f8f8bf16_rowwise_batched, gated weights)",
     "rocm": "unsupported"
   }
 }

@@ -58,6 +58,230 @@
       "skipped": 0,
       "errors": 0,
       "not_applicable_count": 0
+    },
+    "smoke:cpu": {
+      "schema_version": 1,
+      "backend": "jittor",
+      "device": "cpu",
+      "hardware": "AMD EPYC 7543 32-Core Processor",
+      "hardware_source": "probe",
+      "hardware_probe": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  64\nOn-line CPU(s) list:                     0-63\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 7543 32-Core Processor\nCPU family:                              25\nModel:                                   1\nThread(s) per core:                      1\nCore(s) per socket:                      32\nSocket(s):                               2\nStepping:                                1\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      82%\nCPU max MHz:                             3739.2251\nCPU min MHz:                             1500.0000\nBogoMIPS:                                5589.41\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 invpcid_single hw_pstate ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin brs arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload vgif v_spec_ctrl umip pku ospke vaes vpclmulqdq rdpid overflow_recov succor smca fsrm ibpb_exit_to_user\nVirtualization:                          AMD-V\nL1d cache:                               2 MiB (64 instances)\nL1i cache:                               2 MiB (64 instances)\nL2 cache:                                32 MiB (64 instances)\nL3 cache:                                512 MiB (16 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-31\nNUMA node1 CPU(s):                       32-63\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; safe RET, no microcode\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: Clear CPU buffers attempted, no microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+      "framework_commit": "f0e8625527aa39b62280ba936ada1c791ac2158d",
+      "framework_repository": "https://github.com/Jittor/jittor",
+      "integration_branch": null,
+      "suite": "smoke",
+      "suites": {
+        "smoke": [
+          "test/test_lean_import.py"
+        ]
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml",
+        "smoke-cpu.json.junit.xml",
+        "test/test_lean_import.py"
+      ],
+      "exit_code": 0,
+      "nodes": [
+        "upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda"
+      ],
+      "failed_nodes": [],
+      "skipped_nodes": [],
+      "not_applicable": [
+        {
+          "node": "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_does_not_initialize_cuda",
+          "reason": {
+            "zh": "官方测试以 @unittest.skipIf(not torch.cuda.is_available()) 限定仅在 CUDA 设备运行，无 GPU 的 CPU 环境不适用",
+            "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
+          }
+        },
+        {
+          "node": "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_is_fork_safe",
+          "reason": {
+            "zh": "官方测试以 @unittest.skipIf(not torch.cuda.is_available()) 限定仅在 CUDA 设备运行，无 GPU 的 CPU 环境不适用",
+            "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
+          }
+        }
+      ],
+      "platform_skip_override": [],
+      "upstream_commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+      "upstream_version": "v0.18.0",
+      "versions": {
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "torchao": null
+      },
+      "recorded_at": "2026-12-01T09:48:59.921700+00:00",
+      "collected": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not_applicable_count": 2
+    },
+    "models:cpu": {
+      "schema_version": 1,
+      "backend": "jittor",
+      "device": "cpu",
+      "hardware": "AMD EPYC 7543 32-Core Processor",
+      "hardware_source": "probe",
+      "hardware_probe": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  64\nOn-line CPU(s) list:                     0-63\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 7543 32-Core Processor\nCPU family:                              25\nModel:                                   1\nThread(s) per core:                      1\nCore(s) per socket:                      32\nSocket(s):                               2\nStepping:                                1\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      76%\nCPU max MHz:                             3739.2251\nCPU min MHz:                             1500.0000\nBogoMIPS:                                5589.41\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 invpcid_single hw_pstate ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin brs arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload vgif v_spec_ctrl umip pku ospke vaes vpclmulqdq rdpid overflow_recov succor smca fsrm ibpb_exit_to_user\nVirtualization:                          AMD-V\nL1d cache:                               2 MiB (64 instances)\nL1i cache:                               2 MiB (64 instances)\nL2 cache:                                32 MiB (64 instances)\nL3 cache:                                512 MiB (16 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-31\nNUMA node1 CPU(s):                       32-63\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; safe RET, no microcode\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: Clear CPU buffers attempted, no microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+      "framework_commit": "f0e8625527aa39b62280ba936ada1c791ac2158d",
+      "framework_repository": "https://github.com/Jittor/jittor",
+      "integration_branch": null,
+      "suite": "models",
+      "suites": {
+        "models": [
+          "test/test_model_architecture.py"
+        ]
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml",
+        "models-cpu.json.junit.xml",
+        "test/test_model_architecture.py"
+      ],
+      "exit_code": 0,
+      "nodes": [
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_ln_linear_activation_model_0_cpu",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_toy_linear_model_0_cpu",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_transformer_block_0_cpu"
+      ],
+      "failed_nodes": [],
+      "skipped_nodes": [],
+      "not_applicable": [],
+      "platform_skip_override": [],
+      "upstream_commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+      "upstream_version": "v0.18.0",
+      "versions": {
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "torchao": null
+      },
+      "recorded_at": "2026-12-01T09:49:01.295756+00:00",
+      "collected": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not_applicable_count": 0
+    },
+    "smoke:cuda": {
+      "schema_version": 1,
+      "backend": "jittor",
+      "device": "cuda",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "hardware_source": "probe",
+      "hardware_probe": "NVIDIA GeForce RTX 4090\n",
+      "framework_commit": "f0e8625527aa39b62280ba936ada1c791ac2158d",
+      "framework_repository": "https://github.com/Jittor/jittor",
+      "integration_branch": null,
+      "suite": "smoke",
+      "suites": {
+        "smoke": [
+          "test/test_lean_import.py"
+        ]
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml",
+        "smoke-cuda.json.junit.xml",
+        "test/test_lean_import.py"
+      ],
+      "exit_code": 0,
+      "nodes": [
+        "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_does_not_initialize_cuda",
+        "upstream.snapshot.test.test_lean_import.TestLeanImport::test_torchao_import_is_fork_safe",
+        "upstream.snapshot.test.test_lean_import.TestLeanImportNoDeviceQuery::test_torchao_import_does_not_query_cuda"
+      ],
+      "failed_nodes": [],
+      "skipped_nodes": [],
+      "not_applicable": [],
+      "platform_skip_override": [],
+      "upstream_commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+      "upstream_version": "v0.18.0",
+      "versions": {
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "torchao": null
+      },
+      "recorded_at": "2026-12-01T09:48:47.893769+00:00",
+      "collected": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not_applicable_count": 0
+    },
+    "models:cuda": {
+      "schema_version": 1,
+      "backend": "jittor",
+      "device": "cuda",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "hardware_source": "probe",
+      "hardware_probe": "NVIDIA GeForce RTX 4090\n",
+      "framework_commit": "f0e8625527aa39b62280ba936ada1c791ac2158d",
+      "framework_repository": "https://github.com/Jittor/jittor",
+      "integration_branch": null,
+      "suite": "models",
+      "suites": {
+        "models": [
+          "test/test_model_architecture.py"
+        ]
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml",
+        "models-cuda.json.junit.xml",
+        "test/test_model_architecture.py"
+      ],
+      "exit_code": 0,
+      "nodes": [
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_ln_linear_activation_model_0_cpu",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_ln_linear_activation_model_1_cuda",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_toy_linear_model_0_cpu",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_toy_linear_model_1_cuda",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_transformer_block_0_cpu",
+        "upstream.snapshot.test.test_model_architecture.TestModels::test_transformer_block_1_cuda"
+      ],
+      "failed_nodes": [],
+      "skipped_nodes": [],
+      "not_applicable": [],
+      "platform_skip_override": [],
+      "upstream_commit": "917da9cd03b4f7c3653987b7cd73d1beeb1b5807",
+      "upstream_version": "v0.18.0",
+      "versions": {
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "torchao": null
+      },
+      "recorded_at": "2026-12-01T09:48:49.528731+00:00",
+      "collected": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not_applicable_count": 0
     }
   }
 }

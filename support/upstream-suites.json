@@ -7,6 +7,32 @@
     ],
     "models": [
       "test/test_model_architecture.py"
+    ],
+    "quant_primitives": [
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_and_quantize_scale_only_sinq",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_group_sym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_group_sym_no_clipping_err",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_tensor_asym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_tensor_asym_eps",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_tensor_sym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_choose_qparams_token_asym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_clamp_ste",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_clamp_ste_nonfinite",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_fake_quantize_affine",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_fake_quantize_affine_cachemask",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_get_group_qparams_symmetric",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_get_groupwise_affine_qparams",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_groupwise_affine_dequantize_tensor_from_qparams",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_groupwise_affine_quantize_tensor_from_qparams",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_maybe_expand_scale_to_tensor_shape",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_activation_per_token_abs_max",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_activation_per_token_abs_max_dtype",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_activation_per_token_abs_max_zero_input",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_channel_asym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_channel_asym_4d",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_channel_asym_4d_multi_dim_reduction",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_group_sym",
+      "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_tensor_asym"
     ]
   },
   "not_applicable": {
@@ -19,5 +45,5 @@
       "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
     }
   },
-  "selection_note": "Bounded selection of official snapshot nodes (smoke lean-import and model-architecture suites); see suites for the exact list."
+  "selection_note": "Bounded selection of official snapshot nodes (smoke lean-import, model-architecture, and 24 quantization-primitive nodes excluding float8 metadata-only dtypes, GPU allocator heuristic, and framework-specific reshape error wording); see suites for the exact list."
 }

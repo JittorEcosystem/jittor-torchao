@@ -6,6 +6,7 @@ python tools/check_package.py            # 打包产物检查（需要先 python
 python tools/support_matrix.py --check   # 支持页/验证页与上游快照是否一致
 python tools/run_upstream_tests.py --suite smoke --device cuda --evidence "$STATE/smoke-cuda.json"
 python tools/run_upstream_tests.py --suite models --device cuda --evidence "$STATE/models-cuda.json"
+python tools/run_upstream_tests.py --suite quant_primitives --device cuda --evidence "$STATE/quant_primitives-cuda.json"
 ```
 
 主机契约只证明 pin 自洽、任务与范围模型一致、任务路径确实登记在上游示例清单里；

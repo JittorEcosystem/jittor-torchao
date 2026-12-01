@@ -14,7 +14,8 @@
     "test/conftest.py": "bad670d728d159960d19bf7e4ca2d16f4219f90846e07a103831529963449b33",
     "test/test_ops.py": "8b43a49e0b9dffd343b440043f2f6afc3e33d79c78a04e5ecc33bc9d78a1260b",
     "test/test_model_architecture.py": "0cab7569438abc3e50d4ac4f894eb041139db28baf08119957695252807f7537",
-    "test/test_lean_import.py": "ea78c915a46cde7a0d3a3eb87eacf8f70608a31a8f35e9c1d07ceecfe0d0f227"
+    "test/test_lean_import.py": "ea78c915a46cde7a0d3a3eb87eacf8f70608a31a8f35e9c1d07ceecfe0d0f227",
+    "test/quantization/test_quant_primitives.py": "7d664a51c0b43007eaf1ce923a4d4224dd66b700faa42bf09fd9104aa7e4eb88"
   },
   "snapshot_root": "upstream/snapshot",
   "license": {

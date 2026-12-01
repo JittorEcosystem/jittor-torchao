@@ -12,8 +12,8 @@ modifies no upstream code.
 | Component | Pinned version |
 |---|---|
 | torchao | v0.18.0 / `917da9cd` |
-| Jittor core | 2.0.2 / `f0e862552` |
-| jittor-compat | 2.0.2 / `f0e862552` |
+| Jittor core | 2.0.2 / `dd7540eca7a6` |
+| jittor-compat | 2.0.2 / `dd7540eca7a6` |
 | This adapter | 2.0.0.dev1 (development) |
 
 **10 host contracts and tooling tests** pass (pin agreement, task/scope

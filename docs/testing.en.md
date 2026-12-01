@@ -6,6 +6,7 @@ python tools/check_package.py            # artifact check (after python -m build
 python tools/support_matrix.py --check   # pages and snapshot match support/
 python tools/run_upstream_tests.py --suite smoke --device cuda --evidence "$STATE/smoke-cuda.json"
 python tools/run_upstream_tests.py --suite models --device cuda --evidence "$STATE/models-cuda.json"
+python tools/run_upstream_tests.py --suite quant_primitives --device cuda --evidence "$STATE/quant_primitives-cuda.json"
 ```
 
 Host contracts prove the pin is self-consistent, the task and scope model agree and

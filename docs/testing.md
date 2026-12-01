@@ -7,6 +7,10 @@ python tools/support_matrix.py --check   # 支持页/验证页与上游快照是
 python tools/run_upstream_tests.py --suite smoke --device cuda --evidence "$STATE/smoke-cuda.json"
 python tools/run_upstream_tests.py --suite models --device cuda --evidence "$STATE/models-cuda.json"
 python tools/run_upstream_tests.py --suite quant_primitives --device cuda --evidence "$STATE/quant_primitives-cuda.json"
+python tools/run_upstream_tests.py --suite base_tensor --device cuda --evidence "$STATE/base_tensor-cuda.json"
+python tools/run_upstream_tests.py --suite base_tensor_accel --device cuda --evidence "$STATE/base_tensor_accel-cuda.json"
+python tools/run_upstream_tests.py --suite int8_kernels --device cuda --evidence "$STATE/int8_kernels-cuda.json"
+python tools/verify_quantize_workflows.py --device cuda --probe-blockers --out "$STATE/e2e-cuda.json"
 ```
 
 主机契约只证明 pin 自洽、任务与范围模型一致、任务路径确实登记在上游示例清单里；

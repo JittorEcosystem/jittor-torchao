@@ -33,6 +33,25 @@
       "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_channel_asym_4d_multi_dim_reduction",
       "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_group_sym",
       "test/quantization/test_quant_primitives.py::TestQuantPrimitives::test_quantize_dequantize_tensor_asym"
+    ],
+    "base_tensor": [
+      "test/test_utils.py::TestTorchVersion::test_torch_version_at_least",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_get_to_kwargs_non_blocking",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_implements_and_torch_function_together",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_multiple_inheritance",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_multiple_inheritance_with_child_override",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_op_overwrite",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_print_arg_types",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_subclassing",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_subclassing_with_real_op"
+    ],
+    "base_tensor_accel": [
+      "test/test_utils.py::TestTorchAOBaseTensor::test_default_impls",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_default_impls_with_optional_attr",
+      "test/test_utils.py::TestTorchAOBaseTensor::test_default_impls_with_optional_data"
+    ],
+    "int8_kernels": [
+      "test/quantization/quantize_/workflows/int8/test_int8_kernels.py::TestIntScaledMatmul"
     ]
   },
   "not_applicable": {
@@ -43,7 +62,15 @@
     "test_torchao_import_is_fork_safe": {
       "zh": "官方测试以 @unittest.skipIf(not torch.cuda.is_available()) 限定仅在 CUDA 设备运行，无 GPU 的 CPU 环境不适用",
       "en": "upstream guards this node with @unittest.skipIf(not torch.cuda.is_available()); not applicable on CPU without a GPU"
+    },
+    "test_int_scaled_mm_0_cuda": {
+      "zh": "官方测试参数 device='cuda' 并在无 GPU 时调用 self.skipTest，无 GPU 的 CPU 环境不适用",
+      "en": "upstream parametrizes device='cuda' and calls self.skipTest when CUDA is unavailable; not applicable on CPU without a GPU"
+    },
+    "test_int_scaled_mm_2_cuda": {
+      "zh": "官方测试参数 device='cuda' 并在无 GPU 时调用 self.skipTest，无 GPU 的 CPU 环境不适用",
+      "en": "upstream parametrizes device='cuda' and calls self.skipTest when CUDA is unavailable; not applicable on CPU without a GPU"
     }
   },
-  "selection_note": "Bounded selection of official snapshot nodes (smoke lean-import, model-architecture, and 24 quantization-primitive nodes excluding float8 metadata-only dtypes, GPU allocator heuristic, and framework-specific reshape error wording); see suites for the exact list."
+  "selection_note": "Bounded selection of official snapshot nodes: smoke lean-import, model-architecture, 24 quantization-primitive nodes, TorchAOBaseTensor wrapper-subclass protocol nodes (base_tensor + CUDA base_tensor_accel), and int8 scaled matmul kernel nodes (int8_kernels)."
 }

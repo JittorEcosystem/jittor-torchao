@@ -6,7 +6,7 @@
   "version": "2.0.0.dev1",
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "dd7540eca7a619b62a8b1c4817dc28113727d3d4",
+    "commit": "4f57a675661e99936cc8319957304e02eff41797",
     "version": "2.0.2",
     "required_capability": "backend_compute_stream_acquire"
   },
@@ -19,9 +19,9 @@
   "entry_point": "jittor_torchao",
   "validation": {
     "host": "pins, task/scope model, upstream example inventory and packaging",
-    "cpu": "official smoke (1/1 CPU-applicable; 2 CUDA-guarded N/A), models (3/3), and quant_primitives (24/24, fallback 0 -> 0) suites pass on AMD EPYC 9554; examples/quantize_llama_4.py blocked",
-    "cuda": "official smoke (3/3), models (6/6), and quant_primitives (24/24, fallback 0 -> 0) suites pass on NVIDIA GeForce RTX 4090; examples/quantize_llama_4.py blocked (mslk torch.ops.load_library unsupported, Tensor._make_wrapper_subclass/__torch_dispatch__ missing, gated weights)",
-    "ascend": "unverified on dd7540eca7a6 (prior pin f0e8625527aa passed smoke 3/3 on Ascend 910B3; examples/quantize_llama_4.py blocked on f0e8625527aa by mslk, f8f8bf16_rowwise_batched, gated weights)",
+    "cpu": "official smoke (1/1 CPU-applicable; 2 CUDA-guarded N/A), models (3/3), quant_primitives (24/24), base_tensor (9/9), and int8_kernels (2/2 CPU-applicable; 2 CUDA-guarded N/A) suites pass on AMD EPYC 9554 (39/39, fallback 0 -> 0); end-to-end torchao.quantize_() workflows (Int8WeightOnlyConfig PerRow/PerGroup(32)/Embedding/MLP/Transformer/BF16, Int8DynamicActivationInt8WeightConfig, IntxWeightOnlyConfig int4 PerGroup(32), tensor ops and pickle state_dict round-trip) pass with exact qdata/scale L2 parity vs native PyTorch 2.11.0; examples/quantize_llama_4.py blocked (mslk torch.ops.load_library unsupported, float8_e4m3fn metadata-only / CUDA sm_89 guard, gated weights)",
+    "cuda": "official smoke (3/3), models (6/6), quant_primitives (24/24), base_tensor (9/9), base_tensor_accel (3/3), and int8_kernels (4/4) suites pass on NVIDIA GeForce RTX 4090 (49/49, fallback 0 -> 0); end-to-end torchao.quantize_() workflows (Int8WeightOnlyConfig PerRow/PerGroup(32)/Embedding/MLP/Transformer/BF16, Int8DynamicActivationInt8WeightConfig, IntxWeightOnlyConfig int4 PerGroup(32), cross-device cuda->cpu->cuda and tensor ops) pass with L2 parity vs native PyTorch 2.11.0+cu126 (fallback 0 -> 0); examples/quantize_llama_4.py blocked (mslk torch.ops.load_library unsupported, float8_e4m3fn metadata-only dtype, gated weights)",
+    "ascend": "unverified on 4f57a675661e (prior pin f0e8625527aa passed smoke 3/3 on Ascend 910B3; examples/quantize_llama_4.py blocked on f0e8625527aa by mslk, f8f8bf16_rowwise_batched, gated weights)",
     "rocm": "unsupported"
   }
 }

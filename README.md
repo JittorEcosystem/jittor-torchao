@@ -10,8 +10,8 @@
 | 组件 | 配套版本 |
 |---|---|
 | torchao | v0.18.0 / `917da9cd` |
-| Jittor core | 2.0.2 / `dd7540eca7a6` |
-| jittor-compat | 2.0.2 / `dd7540eca7a6` |
+| Jittor core | 2.0.2 / `4f57a675661e` |
+| jittor-compat | 2.0.2 / `4f57a675661e` |
 | 本 adapter | 2.0.0.dev1 （开发版） |
 
 已通过 **10 项 host 契约与工具测试**（pin 自洽、任务/范围模型、文档生成、打包检查）；

@@ -4,7 +4,7 @@
 
 先列出上游单测，再列出官方任务。有通过记录的任务排在前面，其次是部分验证的任务。任务名链接到固定提交的上游示例，设备状态链接到验证记录。
 
-当前集成固定使用 [torchao v0.18.0](https://github.com/pytorch/ao/tree/917da9cd03b4f7c3653987b7cd73d1beeb1b5807) 和 [Jittor 2.0.2](https://github.com/Jittor/jittor/tree/4f57a675661e99936cc8319957304e02eff41797)。
+当前集成固定使用 [torchao v0.18.0](https://github.com/pytorch/ao/tree/917da9cd03b4f7c3653987b7cd73d1beeb1b5807) 和 [Jittor 2.0.2](https://github.com/Jittor/jittor/tree/062d595e9d62e84141e864ba2670e4aeddcf0037)。
 
 [验证记录](validation.md) · [验收与复现方法](testing.md)
 

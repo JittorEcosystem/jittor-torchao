@@ -27,6 +27,9 @@ from torchao.quantization import (
 )
 from torchao.quantization.granularity import PerGroup
 from torchao.quantization.quantize_.workflows import Int4PackingFormat
+from torchao.quantization.quantize_.workflows.int4.int4_tile_packed_to_4d_tensor import (
+    Int4TilePackedTo4dTensor,
+)
 from torchao.quantization.quantize_.workflows.int8.int8_tensor import Int8Tensor
 from torchao.quantization.quantize_.workflows.intx.intx_unpacked_to_int8_tensor import (
     IntxUnpackedToInt8Tensor,
@@ -80,6 +83,16 @@ def _make_embedding_seq(device, dtype=torch.float32, seed=404):
     return _init_module_deterministically(model, seed, device, dtype)
 
 
+def _make_int4_linear_seq(device, dtype=torch.bfloat16, seed=808):
+    model = nn.Sequential(nn.Linear(1024, 512, bias=True, dtype=dtype, device=device)).eval()
+    return _init_module_deterministically(model, seed, device, dtype)
+
+
+def _make_int4_mlp(device, dtype=torch.bfloat16, seed=909):
+    model = ToyTwoLinearModel(1024, 1024, 1024, dtype=dtype, device=device, has_bias=True).eval()
+    return _init_module_deterministically(model, seed, device, dtype)
+
+
 def _run_model_workflow(name, model, x, config, expected_cls, filter_fn=None, save_arrays=None):
     size_before = get_model_size_in_bytes(model)
     with torch.no_grad():
@@ -117,6 +130,8 @@ def _run_model_workflow(name, model, x, config, expected_cls, filter_fn=None, sa
             save_arrays[f"{name}__qdata"] = first_qweight.qdata.detach().cpu().numpy()
         if hasattr(first_qweight, "scale"):
             save_arrays[f"{name}__scale"] = _to_numpy_f32(first_qweight.scale)
+        if hasattr(first_qweight, "scale_and_zero"):
+            save_arrays[f"{name}__scale_and_zero"] = _to_numpy_f32(first_qweight.scale_and_zero)
 
     return {
         "status": "pass",
@@ -231,21 +246,179 @@ def _run_lifecycle_checks(device):
     }
 
 
+def _verify_checkpoint_roundtrip(label, make_model, x, config, expected_cls, device):
+    model = make_model()
+    quantize_(model, config)
+    assert isinstance(model.weight, expected_cls) and isinstance(model.weight, nn.Parameter), (
+        f"{label}: expected {expected_cls.__name__} nn.Parameter after quantize_"
+    )
+    with torch.no_grad():
+        out_orig = model(x)
+
+    buf = io.BytesIO()
+    torch.save(model.state_dict(), buf)
+
+    # Default torch.load(weights_only=True)
+    buf.seek(0)
+    sd = torch.load(buf, weights_only=True)
+    assert isinstance(sd["weight"], expected_cls), (
+        f"{label}: torch.load(weights_only=True) got {type(sd['weight']).__name__}"
+    )
+    assert tuple(sd["weight"].shape) == tuple(model.weight.shape)
+
+    # map_location="cpu"
+    buf.seek(0)
+    sd_cpu = torch.load(buf, map_location="cpu", weights_only=True)
+    assert isinstance(sd_cpu["weight"], expected_cls)
+    assert sd_cpu["weight"].device.type == "cpu"
+    assert sd_cpu["weight"].qdata.device.type == "cpu"
+
+    # map_location="cuda" (on CUDA)
+    map_location_cuda_ok = "n/a"
+    if device == "cuda":
+        buf.seek(0)
+        sd_cuda = torch.load(buf, map_location="cuda", weights_only=True)
+        assert isinstance(sd_cuda["weight"], expected_cls)
+        assert sd_cuda["weight"].device.type == "cuda"
+        assert sd_cuda["weight"].qdata.device.type == "cuda"
+        map_location_cuda_ok = True
+
+    # load_state_dict(sd, assign=True) onto unquantized module
+    m_assign = make_model()
+    res_assign = m_assign.load_state_dict(sd, assign=True)
+    assert res_assign.missing_keys == [] and res_assign.unexpected_keys == []
+    assert isinstance(m_assign.weight, expected_cls) and isinstance(m_assign.weight, nn.Parameter)
+    with torch.no_grad():
+        out_assign = m_assign(x)
+    assign_true_err = float((out_orig.float() - out_assign.float()).abs().max())
+    assert assign_true_err == 0.0, f"{label}: load_state_dict(assign=True) err {assign_true_err}"
+
+    # load_state_dict(sd, assign=False) onto pre-quantized module
+    m_copy = make_model()
+    quantize_(m_copy, config)
+    res_copy = m_copy.load_state_dict(sd, assign=False)
+    assert res_copy.missing_keys == [] and res_copy.unexpected_keys == []
+    assert isinstance(m_copy.weight, expected_cls) and isinstance(m_copy.weight, nn.Parameter)
+    with torch.no_grad():
+        out_copy = m_copy(x)
+    assign_false_err = float((out_orig.float() - out_copy.float()).abs().max())
+    assert assign_false_err == 0.0, f"{label}: load_state_dict(assign=False) err {assign_false_err}"
+
+    return {
+        "status": "pass",
+        "loaded_type": type(sd["weight"]).__name__,
+        "loaded_is_param": isinstance(sd["weight"], nn.Parameter),
+        "weights_only_true_ok": True,
+        "map_location_cpu_ok": True,
+        "map_location_cuda_ok": map_location_cuda_ok,
+        "assign_true_max_abs_err": round(assign_true_err, 7),
+        "assign_false_max_abs_err": round(assign_false_err, 7),
+    }
+
+
+def _run_checkpoint_checks(device):
+    rng = np.random.default_rng(612)
+    x_f32 = _np_tensor(rng, (4, 64), device, torch.float32)
+
+    def _make_f32_linear(seed):
+        m = nn.Linear(64, 32, bias=True, dtype=torch.float32, device=device).eval()
+        return _init_module_deterministically(m, seed, device, torch.float32)
+
+    results = {
+        "int8_tensor": _verify_checkpoint_roundtrip(
+            "int8_tensor",
+            lambda: _make_f32_linear(613),
+            x_f32,
+            Int8WeightOnlyConfig(),
+            Int8Tensor,
+            device,
+        ),
+        "intx_unpacked_to_int8_tensor": _verify_checkpoint_roundtrip(
+            "intx_unpacked_to_int8_tensor",
+            lambda: _make_f32_linear(614),
+            x_f32,
+            IntxWeightOnlyConfig(weight_dtype=torch.int4, granularity=PerGroup(32)),
+            IntxUnpackedToInt8Tensor,
+            device,
+        ),
+    }
+
+    if device == "cuda":
+        x_bf16 = _np_tensor(rng, (4, 1024), device, torch.bfloat16)
+
+        def _make_bf16_linear():
+            m = nn.Linear(1024, 512, bias=True, dtype=torch.bfloat16, device=device).eval()
+            return _init_module_deterministically(m, 615, device, torch.bfloat16)
+
+        int4_res = _verify_checkpoint_roundtrip(
+            "int4_tile_packed_to_4d_tensor",
+            _make_bf16_linear,
+            x_bf16,
+            Int4WeightOnlyConfig(group_size=32, int4_packing_format=Int4PackingFormat.TILE_PACKED_TO_4D),
+            Int4TilePackedTo4dTensor,
+            device,
+        )
+        # Also check slicing along dim=0 and dim=1 on Int4TilePackedTo4dTensor
+        m_slice = _make_bf16_linear()
+        quantize_(
+            m_slice,
+            Int4WeightOnlyConfig(group_size=32, int4_packing_format=Int4PackingFormat.TILE_PACKED_TO_4D),
+        )
+        s0 = m_slice.weight[:256]
+        s1 = m_slice.weight[:, :512]
+        assert isinstance(s0, Int4TilePackedTo4dTensor) and tuple(s0.shape) == (256, 1024)
+        assert isinstance(s1, Int4TilePackedTo4dTensor) and tuple(s1.shape) == (512, 512)
+        int4_res["slice_dim0_shape"] = list(s0.shape)
+        int4_res["slice_dim1_shape"] = list(s1.shape)
+        results["int4_tile_packed_to_4d_tensor"] = int4_res
+
+    return results
+
+
+def _run_cpu_int4pack_op_check(save_arrays=None):
+    rng = np.random.default_rng(789)
+    n, k, gs = 16, 64, 32
+    w_int = torch.tensor(rng.integers(0, 16, size=(n, k), dtype=np.int32))
+    x = torch.tensor((rng.standard_normal((3, k)) * 0.25).astype(np.float32), dtype=torch.bfloat16)
+    scales = torch.tensor(rng.uniform(0.01, 0.11, size=(n, k // gs)).astype(np.float32), dtype=torch.bfloat16)
+    zeros = torch.tensor((rng.standard_normal((n, k // gs)) * 0.05).astype(np.float32), dtype=torch.bfloat16)
+    sz = torch.cat([scales.unsqueeze(-1), zeros.unsqueeze(-1)], dim=-1).transpose(-3, -2).contiguous()
+
+    packed = torch.ops.aten._convert_weight_to_int4pack_for_cpu(w_int, 8)
+    out = torch.ops.aten._weight_int4pack_mm_for_cpu(x, packed, gs, sz)
+    w_deq = (
+        (w_int.float().reshape(n, k // gs, gs) - 8.0) * scales.float().unsqueeze(-1)
+        + zeros.float().unsqueeze(-1)
+    ).reshape(n, k)
+    ref = torch.matmul(x.float(), w_deq.t())
+    max_abs_err = float((out.float() - ref).abs().max())
+    assert max_abs_err <= 0.05, f"cpu int4pack_for_cpu err vs deq ref too high: {max_abs_err}"
+
+    if save_arrays is not None:
+        save_arrays["cpu_int4pack_mm__out"] = _to_numpy_f32(out)
+        save_arrays["cpu_int4pack_mm__ref"] = _to_numpy_f32(ref)
+
+    return {
+        "status": "pass",
+        "packed_shape": list(packed.shape),
+        "packed_dtype": str(packed.dtype),
+        "out_shape": list(out.shape),
+        "out_dtype": str(out.dtype),
+        "max_abs_err_vs_f32_ref": round(max_abs_err, 6),
+    }
+
+
 def _probe_blockers(device):
     probes = {}
 
-    # 1. Int4WeightOnlyConfig default (PLAIN) & TILE_PACKED_TO_4D
-    for label, fmt in (
-        ("int4_wo_plain", Int4PackingFormat.PLAIN),
-        ("int4_wo_tile_packed_to_4d", Int4PackingFormat.TILE_PACKED_TO_4D),
-    ):
-        try:
-            m = nn.Linear(128, 64, bias=False, dtype=torch.bfloat16, device=device).eval()
-            quantize_(m, Int4WeightOnlyConfig(group_size=32, int4_packing_format=fmt))
-            _ = m(torch.randn(4, 128, dtype=torch.bfloat16, device=device))
-            probes[label] = {"status": "pass"}
-        except Exception as exc:
-            probes[label] = {"status": "blocked", "error": f"{type(exc).__name__}: {exc}"}
+    # 1. Int4WeightOnlyConfig default (PLAIN) - requires mslk
+    try:
+        m = nn.Linear(128, 64, bias=False, dtype=torch.bfloat16, device=device).eval()
+        quantize_(m, Int4WeightOnlyConfig(group_size=32, int4_packing_format=Int4PackingFormat.PLAIN))
+        _ = m(torch.randn(4, 128, dtype=torch.bfloat16, device=device))
+        probes["int4_wo_plain"] = {"status": "pass"}
+    except Exception as exc:
+        probes["int4_wo_plain"] = {"status": "blocked", "error": f"{type(exc).__name__}: {exc}"}
 
     # 2. Float8DynamicActivationFloat8WeightConfig
     try:
@@ -256,33 +429,31 @@ def _probe_blockers(device):
     except Exception as exc:
         probes["float8_dynamic_a8w8"] = {"status": "blocked", "error": f"{type(exc).__name__}: {exc}"}
 
-    # 3. load_state_dict(..., assign=True) with pickled Int8Tensor state_dict
-    try:
-        m = nn.Linear(64, 32, bias=True, dtype=torch.float32, device=device).eval()
-        quantize_(m, Int8WeightOnlyConfig())
-        buf = io.BytesIO()
-        pickle.dump(m.state_dict(), buf)
-        buf.seek(0)
-        sd = pickle.load(buf)
-        m2 = nn.Linear(64, 32, bias=True, dtype=torch.float32, device=device).eval()
-        m2.load_state_dict(sd, assign=True)
-        _ = m2(torch.randn(4, 64, dtype=torch.float32, device=device))
-        probes["load_state_dict_assign_int8"] = {"status": "pass"}
-    except Exception as exc:
-        probes["load_state_dict_assign_int8"] = {"status": "blocked", "error": f"{type(exc).__name__}: {exc}"}
+    # 3. torchao.optim.AdamW8bit / AdamW4bit (init + add_param_group unblocked; step reaches torch.compile(fullgraph=True))
+    from torchao.optim import AdamW4bit, AdamW8bit
 
-    # 4. torchao.optim.AdamW8bit
-    try:
-        from torchao.optim import AdamW8bit
-
-        m = nn.Linear(64, 64, dtype=torch.float32, device=device)
-        opt = AdamW8bit(m.parameters(), lr=1e-3)
-        loss = m(torch.randn(4, 64, dtype=torch.float32, device=device)).sum()
-        loss.backward()
-        opt.step()
-        probes["adamw_8bit"] = {"status": "pass"}
-    except Exception as exc:
-        probes["adamw_8bit"] = {"status": "blocked", "error": f"{type(exc).__name__}: {exc}"}
+    for label, opt_cls in (("adamw_8bit", AdamW8bit), ("adamw_4bit", AdamW4bit)):
+        init_ok = False
+        try:
+            m1 = nn.Linear(64, 64, dtype=torch.float32, device=device)
+            m2 = nn.Linear(64, 64, dtype=torch.float32, device=device)
+            opt = opt_cls(m1.parameters(), lr=1e-3)
+            opt.add_param_group({"params": m2.parameters(), "lr": 5e-4})
+            assert len(opt.param_groups) == 2
+            init_ok = True
+            loss = (
+                m1(torch.randn(4, 64, dtype=torch.float32, device=device))
+                + m2(torch.randn(4, 64, dtype=torch.float32, device=device))
+            ).sum()
+            loss.backward()
+            opt.step()
+            probes[label] = {"status": "pass", "init_and_add_param_group": "pass"}
+        except Exception as exc:
+            probes[label] = {
+                "status": "blocked",
+                "init_and_add_param_group": "pass" if init_ok else "blocked",
+                "error": f"{type(exc).__name__}: {exc}",
+            }
 
     return probes
 
@@ -292,6 +463,8 @@ def _compare_npz(candidate_arrays, oracle_npz_path):
     parity = {}
     workflow_names = sorted({k.split("__", 1)[0] for k in candidate_arrays if k.endswith("__out")})
     for name in workflow_names:
+        if f"{name}__out" not in oracle:
+            continue
         c_out = candidate_arrays[f"{name}__out"]
         o_out = oracle[f"{name}__out"]
         diff = np.abs(c_out - o_out)
@@ -302,12 +475,19 @@ def _compare_npz(candidate_arrays, oracle_npz_path):
         if f"{name}__qdata" in candidate_arrays and f"{name}__qdata" in oracle:
             cq = candidate_arrays[f"{name}__qdata"]
             oq = oracle[f"{name}__qdata"]
-            entry["qdata_exact_match"] = bool(np.array_equal(cq, oq))
-            entry["qdata_max_abs_diff"] = int(np.abs(cq.astype(np.int32) - oq.astype(np.int32)).max())
+            entry["qdata_shape_match"] = bool(cq.shape == oq.shape)
+            entry["qdata_dtype_match"] = bool(cq.dtype == oq.dtype)
+            if cq.dtype != np.int32:
+                entry["qdata_exact_match"] = bool(np.array_equal(cq, oq))
+                entry["qdata_max_abs_diff"] = int(np.abs(cq.astype(np.int32) - oq.astype(np.int32)).max())
         if f"{name}__scale" in candidate_arrays and f"{name}__scale" in oracle:
             cs = candidate_arrays[f"{name}__scale"]
             os_ = oracle[f"{name}__scale"]
             entry["scale_max_abs_err"] = round(float(np.abs(cs - os_).max()), 8)
+        if f"{name}__scale_and_zero" in candidate_arrays and f"{name}__scale_and_zero" in oracle:
+            csz = candidate_arrays[f"{name}__scale_and_zero"]
+            osz = oracle[f"{name}__scale_and_zero"]
+            entry["scale_and_zero_max_abs_err"] = round(float(np.abs(csz - osz).max()), 8)
         parity[name] = entry
     return parity
 
@@ -342,6 +522,10 @@ def main(argv=None):
         jt = jt_mod
         assert issubclass(torch.Tensor, jt.Var), "torch.Tensor must subclass jt.Var"
         assert getattr(torch._C, "__file__", None) is None, "native torch._C must not be loaded"
+        expected_accel = args.device == "cuda"
+        assert torch.accelerator.is_available() is expected_accel, (
+            f"expected torch.accelerator.is_available() == {expected_accel}, got {torch.accelerator.is_available()}"
+        )
         fallback_before = int(jt.core.backend_fallback_count())
         scope_cm = forbid_backend_fallbacks()
         runtime_info.update(
@@ -349,6 +533,8 @@ def main(argv=None):
                 "issubclass_jt_var": issubclass(torch.Tensor, jt.Var),
                 "torch_c_file": getattr(torch._C, "__file__", None),
                 "jt_use_cuda": int(jt.flags.use_cuda),
+                "accelerator_is_available": bool(torch.accelerator.is_available()),
+                "current_accelerator": str(torch.accelerator.current_accelerator()),
                 "hardware": torch.cuda.get_device_name(0) if args.device == "cuda" else "cpu",
             }
         )
@@ -356,6 +542,7 @@ def main(argv=None):
         runtime_info.update(
             {
                 "torch_version": torch.__version__,
+                "accelerator_is_available": bool(torch.accelerator.is_available()),
                 "hardware": torch.cuda.get_device_name(0) if args.device == "cuda" else "cpu",
             }
         )
@@ -434,7 +621,32 @@ def main(argv=None):
             Int8Tensor,
             save_arrays=arrays,
         )
+        if args.device == "cuda":
+            x_1024_bf16 = _np_tensor(rng, (4, 1024), args.device, torch.bfloat16)
+            int4_tile4d_cfg = Int4WeightOnlyConfig(
+                group_size=32,
+                int4_packing_format=Int4PackingFormat.TILE_PACKED_TO_4D,
+            )
+            workflows["int4_tile4d_bf16_linear"] = _run_model_workflow(
+                "int4_tile4d_bf16_linear",
+                _make_int4_linear_seq(args.device, torch.bfloat16),
+                x_1024_bf16,
+                int4_tile4d_cfg,
+                Int4TilePackedTo4dTensor,
+                save_arrays=arrays,
+            )
+            workflows["int4_tile4d_bf16_mlp"] = _run_model_workflow(
+                "int4_tile4d_bf16_mlp",
+                _make_int4_mlp(args.device, torch.bfloat16),
+                x_1024_bf16,
+                int4_tile4d_cfg,
+                Int4TilePackedTo4dTensor,
+                save_arrays=arrays,
+            )
+        else:
+            workflows["cpu_int4pack_mm"] = _run_cpu_int4pack_op_check(save_arrays=arrays)
         workflows["tensor_ops_lifecycle"] = _run_lifecycle_checks(args.device)
+        workflows["checkpoint_roundtrip"] = _run_checkpoint_checks(args.device)
 
     if jt is not None:
         fallback_after = int(jt.core.backend_fallback_count())

@@ -4,7 +4,7 @@
 
 Upstream unit tests come first, followed by official tasks. Tasks with a passing record appear first, followed by partially verified tasks. Task names link to examples at the pinned upstream commit. Device statuses link to validation details.
 
-This integration pins [torchao v0.18.0](https://github.com/pytorch/ao/tree/917da9cd03b4f7c3653987b7cd73d1beeb1b5807) and [Jittor 2.0.2](https://github.com/Jittor/jittor/tree/4f57a675661e99936cc8319957304e02eff41797).
+This integration pins [torchao v0.18.0](https://github.com/pytorch/ao/tree/917da9cd03b4f7c3653987b7cd73d1beeb1b5807) and [Jittor 2.0.2](https://github.com/Jittor/jittor/tree/062d595e9d62e84141e864ba2670e4aeddcf0037).
 
 [Validation](validation.en.md) · [Acceptance and reproduction](testing.en.md)
 

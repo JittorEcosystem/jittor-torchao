@@ -3,6 +3,7 @@
 任务与验收范围见 support/tasks.json；本文件只是接入冒烟，不是官方任务。
 """
 import copy
+import io
 
 import jittor as jt
 from jittor._runtime.fallback import forbid_backend_fallbacks
@@ -40,6 +41,15 @@ with forbid_backend_fallbacks():
     size_after = get_model_size_in_bytes(qmodel)
     qw = qmodel[0].weight
 
+    buf = io.BytesIO()
+    torch.save(qmodel.state_dict(), buf)
+    buf.seek(0)
+    sd = torch.load(buf, weights_only=True)
+    reloaded = copy.deepcopy(model)
+    reloaded.load_state_dict(sd, assign=True)
+    out_reloaded = reloaded(x)
+    checkpoint_err = float((out - out_reloaded).abs().max())
+
 fallback_after = jt.core.backend_fallback_count()
 print(
     {
@@ -52,6 +62,7 @@ print(
         "quantize_weight_type": type(qw).__name__,
         "quantize_is_int8_and_param": isinstance(qw, Int8Tensor) and isinstance(qw, nn.Parameter),
         "quantize_max_abs_err": round(float((ref - out).abs().max()), 6),
+        "checkpoint_assign_max_abs_err": round(checkpoint_err, 6),
         "compression_ratio": round(size_before / size_after, 3),
         "fallback": f"{fallback_before} -> {fallback_after}",
     }
